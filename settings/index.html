@@ -5,8 +5,6 @@
 
         <!-- Homey settings -->
         <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
-        <!-- Variable management (browserify) -->
-        <script type="text/javascript" src="./variable-management-settings.js"></script>
       </head>
       
       <body>
@@ -29,8 +27,21 @@
                     <strong data-i18n="settings.calendars.uri"></strong><br>
                     <input id="uri-uri" type="text" value="" /><br><br>
 
-                    <strong data-i18n="settings.calendars.include_only_pattern"></strong><br>
-                    <input id="uri-include-only" type="text" value="" />
+                    <p data-i18n="settings.calendars.include_only.pattern_description"></p><br>
+                    <div class="include-only-pattern-by-container">
+                        <div class="include-only-pattern-by-property-container">
+                            <strong data-i18n="settings.calendars.include_only.match_property_description"></strong>
+                            <select id="include-only-pattern-by-property"></select>
+                        </div>
+                        <div class="include-only-pattern-by-type-container">
+                            <strong data-i18n="settings.calendars.include_only.match_type_description"></strong>
+                            <select id="include-only-pattern-by-type"></select>
+                        </div>
+                        <div class="uri-include-only-pattern-container">
+                            <strong data-i18n="settings.calendars.include_only.match_text_description"></strong>
+                            <input id="include-only-pattern-text" type="text" value="" />
+                        </div>
+                    </div>
                 </fieldset>
             </div>
 

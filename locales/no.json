@@ -11,11 +11,30 @@
     "saved_alert": "Innstillinger lagret",
     "uri_load_failure": "Feilet ved innlasting av .ics-filen(e):",
     "icons_info": "Ikoner av",
+    "select_empty": "Ikke satt",
     "calendars": {
       "legend": "Innstillinger til .ics-filen",
       "name": "Kalendernavn",
       "uri": "URI",
-      "include_only_pattern": "Inkluder bare med avtaler der 'beskrivelse' inneholder følgende. Tomt betyr alle avtaler. Avtaler som mangler 'beskrivelse', blir IKKE tatt med når dette feltet er fylt ut"
+      "include_only": {
+        "pattern_description": "Filtrerer avtaler ved å sammenligne valgt felt med trefftekst (skiller mellom store og små bokstaver). Står noen av valgene tomme, tas alle avtaler med. Avtaler som mangler valgt felt utelates, unntatt ved <i>Inneholder ikke</i> og <i>Er ikke lik</i>, der de tas med (et manglende felt treffer aldri teksten).",
+        "match_type_description": "Trefftype",
+        "match_types": {
+          "includes": "Inneholder",
+          "not-includes": "Inneholder ikke",
+          "starts-with": "Starter med",
+          "ends-with": "Slutter med",
+          "equals": "Er lik",
+          "not-equals": "Er ikke lik"
+        },
+        "match_property_description": "Felt",
+        "match_properties": {
+          "description": "Beskrivelse",
+          "summary": "Tittel",
+          "location": "Sted"
+        },
+        "match_text_description": "Trefftekst"
+      }
     },
     "calendarColors": {
       "legend": "Kalenderfarger",

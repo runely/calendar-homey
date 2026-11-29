@@ -12,6 +12,7 @@ import { getActiveEvents } from "../lib/get-active-events.js";
 import { getAllValuesOrIncludedOnly } from "../lib/get-all-values-or-included-only.js";
 import { getEventUids } from "../lib/get-event-uids.js";
 import { getNewEvents } from "../lib/get-new-events.js";
+import { parseIncludeOnlyPattern } from "../lib/include-only-pattern.js";
 import { getLocalActiveEvents, getLocalEvents, saveLocalEvents } from "../lib/local-events.js";
 import { getZonedDateTime } from "../lib/luxon-fns";
 import { sortCalendarsEvents } from "../lib/sort-calendars.js";
@@ -22,6 +23,8 @@ import type {
   CalendarEventUid,
   CalendarMetaData,
   IcalSettingEntry,
+  IncludeOnlyPattern,
+  IncludeOnlyPatternParseResult,
   LocalEvent,
   LocalJsonEvent
 } from "../types/IcalCalendar.type";
@@ -121,15 +124,27 @@ export const getEvents = async (
         continue;
       }
 
-      const includeOnlyPattern: string = calendars[i].includeOnlyPattern || "";
+      // stored settings are untrusted: validate here so the filter only ever sees known types/properties
+      const includeOnlyPatternResult: IncludeOnlyPatternParseResult = parseIncludeOnlyPattern(
+        calendars[i].includeOnlyPatternType,
+        calendars[i].includeOnlyPatternProperty,
+        calendars[i].includeOnlyPatternText
+      );
+      if (!includeOnlyPatternResult.ok) {
+        app.log(
+          `[WARN] getEvents: Calendar '${name}': ${includeOnlyPatternResult.error}. Include only filter is ignored and all events are imported`
+        );
+      }
+      const includeOnlyPattern: IncludeOnlyPattern | null = includeOnlyPatternResult.ok
+        ? includeOnlyPatternResult.value
+        : null;
 
       if (!/(http|https|webcal):\/\/.+/gi.exec(uri)) {
         app.log(`[WARN] getEvents: Uri for calendar '${name}' is invalid. Skipping...`);
         const failed: string = `Uri for calendar '${name}' is invalid. Missing "http://", "https://" or "webcal://"`;
         calendars[i] = {
-          name,
+          ...calendars[i],
           uri,
-          includeOnlyPattern,
           failed
         };
         errors.push(failed);
@@ -152,9 +167,8 @@ export const getEvents = async (
         uri = uri.replace(/webcal:\/\//gi, "https://");
         app.log(`getEvents: Calendar '${name}': webcal:// found and replaced with https://`);
         calendars[i] = {
-          name,
-          uri,
-          includeOnlyPattern
+          ...calendars[i],
+          uri
         };
         app.homey.settings.set(variableMgmt.setting.icalUris, calendars);
       }
@@ -189,9 +203,8 @@ export const getEvents = async (
 
         // set a failed setting value to show an error message on settings page
         calendars[i] = {
-          name,
+          ...calendars[i],
           uri,
-          includeOnlyPattern,
           failed: errorString
         };
         app.homey.settings.set(variableMgmt.setting.icalUris, calendars);
@@ -201,10 +214,10 @@ export const getEvents = async (
       if (data) {
         // remove failed setting if it exists for calendar
         if (calendars[i].failed) {
+          const { failed: _failed, ...calendarWithoutFailed } = calendars[i];
           calendars[i] = {
-            name,
-            uri,
-            includeOnlyPattern
+            ...calendarWithoutFailed,
+            uri
           };
           app.homey.settings.set(variableMgmt.setting.icalUris, calendars);
           app.log(`getEvents: Removed 'error' setting value from calendar '${name}'`);
@@ -224,7 +237,7 @@ export const getEvents = async (
             includeOnlyPattern
           );
           const getAllValuesOrIncludedOnlyEnd: Date = new Date();
-          if (includeOnlyPattern.length > 0) {
+          if (includeOnlyPattern !== null) {
             app.log(
               `getEvents: Only included events for calendar '${name}' retrieved. Included entry count for calendar: ${allValuesOrIncludedOnly.length}. Time used: ${getWorkTime(retrieveCalendarEnd, getAllValuesOrIncludedOnlyEnd)}`
             );
@@ -278,9 +291,8 @@ export const getEvents = async (
 
           // set a failed setting value to show an error message on settings page
           calendars[i] = {
-            name,
+            ...calendars[i],
             uri,
-            includeOnlyPattern,
             failed: errorString
           };
           app.homey.settings.set(variableMgmt.setting.icalUris, calendars);

@@ -74,10 +74,32 @@ export type HasDataTruthyType = boolean | number | [] | string | object;
 
 export type HasDataType = HasDataFalsyType | HasDataTruthyType;
 
+export type IncludeOnlyPatternType =
+  | "includes"
+  | "not-includes"
+  | "starts-with"
+  | "ends-with"
+  | "equals"
+  | "not-equals";
+
+export type IncludeOnlyPatternProperty = "description" | "summary" | "location";
+
+export type IncludeOnlyPattern = {
+  type: IncludeOnlyPatternType;
+  property: IncludeOnlyPatternProperty;
+  text: string;
+};
+
+export type IncludeOnlyPatternParseResult =
+  | { ok: true; value: IncludeOnlyPattern | null }
+  | { ok: false; error: string };
+
 export type IcalSettingEntry = {
   name: string;
   uri: string;
-  includeOnlyPattern?: string;
+  includeOnlyPatternText?: string;
+  includeOnlyPatternType?: IncludeOnlyPatternType;
+  includeOnlyPatternProperty?: IncludeOnlyPatternProperty;
   failed?: string;
 };
 
