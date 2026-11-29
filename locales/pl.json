@@ -11,11 +11,30 @@
     "saved_alert": "Ustawienia zapisane",
     "uri_load_failure": "Nie udało się załadować pliku/plików .ics:",
     "icons_info": "Ikony od",
+    "select_empty": "Nie ustawiono",
     "calendars": {
       "legend": "Ustawienia pliku .ics",
       "name": "Nazwa kalendarza",
       "uri": "URI",
-      "include_only_pattern": "Uwzględniaj tylko wydarzenia, których 'opis' zawiera poniższy tekst. Puste oznacza wszystkie wydarzenia. Wydarzenia bez 'opisu' NIE zostaną uwzględnione, gdy to pole jest wypełnione"
+      "include_only": {
+        "pattern_description": "Filtruj wydarzenia, porównując wybraną właściwość z tekstem dopasowania (z uwzględnieniem wielkości liter). Pozostaw dowolne pole puste, aby uwzględnić wszystkie wydarzenia. Wydarzenia bez wybranej właściwości są wykluczane, z wyjątkiem opcji <i>Nie zawiera</i> i <i>Nie jest równe</i>, gdzie są zachowywane (brakująca wartość nigdy nie pasuje do tekstu).",
+        "match_type_description": "Typ dopasowania",
+        "match_types": {
+          "includes": "Zawiera",
+          "not-includes": "Nie zawiera",
+          "starts-with": "Zaczyna się od",
+          "ends-with": "Kończy się na",
+          "equals": "Jest równe",
+          "not-equals": "Nie jest równe"
+        },
+        "match_property_description": "Właściwość dopasowania",
+        "match_properties": {
+          "description": "Opis",
+          "summary": "Tytuł",
+          "location": "Lokalizacja"
+        },
+        "match_text_description": "Tekst dopasowania"
+      }
     },
     "calendarColors": {
       "legend": "Kolory kalendarza",

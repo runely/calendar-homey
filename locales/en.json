@@ -17,7 +17,7 @@
       "name": "Calendar name",
       "uri": "URI",
       "include_only": {
-        "pattern_description": "Filter events by comparing the selected property to the match text (case-sensitive). Leave any field empty to include all events. Events missing the selected property are excluded, except with <i>Does not include</i> and <i>Does not equal</i>, where they are kept (a missing value never matches the text)",
+        "pattern_description": "Filter events by comparing the selected property to the match text (case-sensitive). Leave any field empty to include all events. Events missing the selected property are excluded, except with <i>Does not include</i> and <i>Does not equal</i>, where they are kept (a missing value never matches the text).",
         "match_type_description": "Match type",
         "match_types": {
           "includes": "Includes",

@@ -4,6 +4,7 @@ Setup
 
 - Einstellungen öffnen (App konfigurieren)
     - Den ical-Link einfügen und gib ihm einen Namen
+        - Wählen Sie, ob Sie filtern möchten, welche Termine synchronisiert werden.
     - Wählen Sie, ob Sie die automatische Kalendersynchronisierung aktivieren möchten (standardmäßig aktiviert) (wenn deaktiviert, muss die Synchronisierung über eine Flusskarte erfolgen)
     - Wählen Sie das Intervall der automatischen Kalendersynchronisierung (standardmäßig alle 15 Minuten)
     - Ändern Sie das Datums- / Uhrzeitformat oder verwenden Sie die Standardeinstellung (Ihre Wahl)

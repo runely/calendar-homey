@@ -11,11 +11,30 @@
     "saved_alert": "설정이 저장되었습니다",
     "uri_load_failure": ".ics 파일을 로드하지 못했습니다:",
     "icons_info": "아이콘 제공",
+    "select_empty": "설정 안 함",
     "calendars": {
       "legend": ".ics 파일 설정",
       "name": "일정 이름",
       "uri": "URI",
-      "include_only_pattern": "'설명'에 다음 내용이 포함된 이벤트만 포함합니다. 비워 두면 모든 이벤트가 포함됩니다. 이 항목을 입력하면 '설명'이 없는 이벤트는 포함되지 않습니다"
+      "include_only": {
+        "pattern_description": "선택한 속성을 일치 텍스트와 비교하여 일정을 필터링합니다(대소문자 구분). 모든 일정을 포함하려면 아무 필드나 비워 두세요. 선택한 속성이 없는 일정은 제외되지만, <i>포함하지 않음</i> 및 <i>같지 않음</i>에서는 유지됩니다(값이 없으면 텍스트와 절대 일치하지 않음).",
+        "match_type_description": "일치 유형",
+        "match_types": {
+          "includes": "포함",
+          "not-includes": "포함하지 않음",
+          "starts-with": "다음으로 시작",
+          "ends-with": "다음으로 끝남",
+          "equals": "같음",
+          "not-equals": "같지 않음"
+        },
+        "match_property_description": "일치 속성",
+        "match_properties": {
+          "description": "설명",
+          "summary": "제목",
+          "location": "위치"
+        },
+        "match_text_description": "일치 텍스트"
+      }
     },
     "calendarColors": {
       "legend": "캘린더 색상",

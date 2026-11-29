@@ -11,11 +11,30 @@
     "saved_alert": "Inställningar sparat",
     "uri_load_failure": "Misslyckad inläsning av .ics-fil(er):",
     "icons_info": "Ikoner av",
+    "select_empty": "Inte angivet",
     "calendars": {
       "legend": "Inställningar för .ics-filen",
       "name": "Kalendernamn",
       "uri": "Sökväg",
-      "include_only_pattern": "Inkludera endast evenemang där 'beskrivning' innehåller följande. Tomt betyder alla evenemang. Evenemang som saknar 'beskrivning' inkluderas INTE när detta fält är ifyllt"
+      "include_only": {
+        "pattern_description": "Filtrera händelser genom att jämföra den valda egenskapen med matchningstexten (skiftlägeskänsligt). Lämna ett fält tomt för att inkludera alla händelser. Händelser som saknar den valda egenskapen utesluts, utom med <i>Innehåller inte</i> och <i>Är inte lika med</i>, där de behålls (ett saknat värde matchar aldrig texten).",
+        "match_type_description": "Matchningstyp",
+        "match_types": {
+          "includes": "Innehåller",
+          "not-includes": "Innehåller inte",
+          "starts-with": "Börjar med",
+          "ends-with": "Slutar med",
+          "equals": "Är lika med",
+          "not-equals": "Är inte lika med"
+        },
+        "match_property_description": "Matchningsegenskap",
+        "match_properties": {
+          "description": "Beskrivning",
+          "summary": "Titel",
+          "location": "Plats"
+        },
+        "match_text_description": "Matchningstext"
+      }
     },
     "calendarColors": {
       "legend": "Kalenderfärger",

@@ -4,6 +4,7 @@ Impostazioni
 
 - Apri le impostazioni (configura l'app)
     - Incolla il link ical e dagli un nome
+        - Scegli se filtrare gli eventi da sincronizzare.
     - Scegli se vuoi la sincronizzazione automatica del calendario (di default è abilitata) (se disabilitata, la sincronizzazione deve essere effettuata tramite carta di flusso)
     - Scegli l'intervallo della sincronizzazione automatica del calendario (di default ogni 15 minuti)
     - Cambia il formato della data/ora o usa quello predefinito (a tua scelta)

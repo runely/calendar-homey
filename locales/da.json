@@ -11,11 +11,30 @@
     "saved_alert": "Indstillinger gemt",
     "uri_load_failure": "Kunne ikke indlæse .ics fil(er):",
     "icons_info": "Ikoner af",
+    "select_empty": "Ikke valgt",
     "calendars": {
       "legend": "Indstillinger for .ics-filen",
       "name": "Kalendernavn",
       "uri": "URI",
-      "include_only_pattern": "Medtag kun begivenheder, hvor 'beskrivelse' indeholder følgende. Tom betyder alle begivenheder. Begivenheder uden 'beskrivelse' medtages IKKE, når dette felt er udfyldt"
+      "include_only": {
+        "pattern_description": "Filtrér begivenheder ved at sammenligne den valgte egenskab med matchteksten (der skelnes mellem store og små bogstaver). Lad et felt stå tomt for at medtage alle begivenheder. Begivenheder uden den valgte egenskab udelades, undtagen ved <i>Indeholder ikke</i> og <i>Er ikke lig med</i>, hvor de bevares (en manglende værdi matcher aldrig teksten).",
+        "match_type_description": "Matchtype",
+        "match_types": {
+          "includes": "Indeholder",
+          "not-includes": "Indeholder ikke",
+          "starts-with": "Starter med",
+          "ends-with": "Slutter med",
+          "equals": "Er lig med",
+          "not-equals": "Er ikke lig med"
+        },
+        "match_property_description": "Matchegenskab",
+        "match_properties": {
+          "description": "Beskrivelse",
+          "summary": "Titel",
+          "location": "Sted"
+        },
+        "match_text_description": "Matchtekst"
+      }
     },
     "calendarColors": {
       "legend": "Kalenderfarver",
