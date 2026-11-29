@@ -1,6 +1,7 @@
 import type { App, FlowToken } from "homey";
 import { DateTime } from "luxon";
 import iCal, { type CalendarComponent, type CalendarResponse } from "node-ical";
+import { filterDeletedCalendarsEvents } from "../lib/filter-deleted-calendars-events.js";
 import { filterUpdatedCalendars } from "../lib/filter-updated-calendars.js";
 import {
   generateNextEventTokens,
@@ -8,8 +9,10 @@ import {
   generateTokens
 } from "../lib/generate-token-configuration.js";
 import { getActiveEvents } from "../lib/get-active-events.js";
+import { getAllValuesOrIncludedOnly } from "../lib/get-all-values-or-included-only.js";
 import { getEventUids } from "../lib/get-event-uids.js";
 import { getNewEvents } from "../lib/get-new-events.js";
+import { parseIncludeOnlyPattern } from "../lib/include-only-pattern.js";
 import { getLocalActiveEvents, getLocalEvents, saveLocalEvents } from "../lib/local-events.js";
 import { getZonedDateTime } from "../lib/luxon-fns";
 import { sortCalendarsEvents } from "../lib/sort-calendars.js";
@@ -20,13 +23,20 @@ import type {
   CalendarEventUid,
   CalendarMetaData,
   IcalSettingEntry,
+  IncludeOnlyPattern,
+  IncludeOnlyPatternParseResult,
   LocalEvent,
   LocalJsonEvent
 } from "../types/IcalCalendar.type";
 import type { SettingEventLimit, VariableManagement } from "../types/VariableMgmt.type";
 import { getFilteredIcsContent } from "./get-filtered-ics-content.js";
 
-import { triggerChangedCalendars, triggerEvents, triggerSynchronizationError } from "./trigger-cards.js";
+import {
+  triggerChangedCalendars,
+  triggerDeletedCalendarsEvents,
+  triggerEvents,
+  triggerSynchronizationError
+} from "./trigger-cards.js";
 
 const getPreviousCalendar = (variableMgmt: VariableManagement, name: string): Calendar | null => {
   const previousCalendar: Calendar | undefined = variableMgmt.calendars?.find((cal: Calendar) => cal.name === name);
@@ -67,7 +77,9 @@ export const getEvents = async (
 
   try {
     // get URI from settings
-    const calendars: IcalSettingEntry[] = app.homey.settings.get(variableMgmt.setting.icalUris) as IcalSettingEntry[];
+    const calendars: IcalSettingEntry[] | null = app.homey.settings.get(
+      variableMgmt.setting.icalUris
+    ) as IcalSettingEntry[];
 
     // calendars not entered in settings page yet
     if (!calendars || calendars.length === 0) {
@@ -81,7 +93,8 @@ export const getEvents = async (
     }
 
     // is debug logAllEvents activated
-    const logAllEvents: boolean = (app.homey.settings.get(variableMgmt.setting.logAllEvents) as boolean) ?? false;
+    const logAllEvents: boolean =
+      (app.homey.settings.get(variableMgmt.setting.logAllEvents) as boolean | null) ?? false;
     // get event limit from settings or use the default
     const eventLimit: SettingEventLimit =
       (app.homey.settings.get(variableMgmt.setting.eventLimit) as SettingEventLimit) ||
@@ -111,11 +124,26 @@ export const getEvents = async (
         continue;
       }
 
+      // stored settings are untrusted: validate here so the filter only ever sees known types/properties
+      const includeOnlyPatternResult: IncludeOnlyPatternParseResult = parseIncludeOnlyPattern(
+        calendars[i].includeOnlyPatternType,
+        calendars[i].includeOnlyPatternProperty,
+        calendars[i].includeOnlyPatternText
+      );
+      if (!includeOnlyPatternResult.ok) {
+        app.log(
+          `[WARN] getEvents: Calendar '${name}': ${includeOnlyPatternResult.error}. Include only filter is ignored and all events are imported`
+        );
+      }
+      const includeOnlyPattern: IncludeOnlyPattern | null = includeOnlyPatternResult.ok
+        ? includeOnlyPatternResult.value
+        : null;
+
       if (!/(http|https|webcal):\/\/.+/gi.exec(uri)) {
         app.log(`[WARN] getEvents: Uri for calendar '${name}' is invalid. Skipping...`);
         const failed: string = `Uri for calendar '${name}' is invalid. Missing "http://", "https://" or "webcal://"`;
         calendars[i] = {
-          name,
+          ...calendars[i],
           uri,
           failed
         };
@@ -139,7 +167,7 @@ export const getEvents = async (
         uri = uri.replace(/webcal:\/\//gi, "https://");
         app.log(`getEvents: Calendar '${name}': webcal:// found and replaced with https://`);
         calendars[i] = {
-          name,
+          ...calendars[i],
           uri
         };
         app.homey.settings.set(variableMgmt.setting.icalUris, calendars);
@@ -175,7 +203,7 @@ export const getEvents = async (
 
         // set a failed setting value to show an error message on settings page
         calendars[i] = {
-          name,
+          ...calendars[i],
           uri,
           failed: errorString
         };
@@ -186,8 +214,9 @@ export const getEvents = async (
       if (data) {
         // remove failed setting if it exists for calendar
         if (calendars[i].failed) {
+          const { failed: _failed, ...calendarWithoutFailed } = calendars[i];
           calendars[i] = {
-            name,
+            ...calendarWithoutFailed,
             uri
           };
           app.homey.settings.set(variableMgmt.setting.icalUris, calendars);
@@ -201,11 +230,24 @@ export const getEvents = async (
           app.log(
             `getEvents: Events for calendar '${name}' retrieved. Total entry count for calendar: ${dataValues.length}. Time used: ${getWorkTime(retrieveCalendarStart, retrieveCalendarEnd)}`
           );
+
+          const allValuesOrIncludedOnly: (CalendarComponent | undefined)[] = getAllValuesOrIncludedOnly(
+            app,
+            dataValues,
+            includeOnlyPattern
+          );
+          const getAllValuesOrIncludedOnlyEnd: Date = new Date();
+          if (includeOnlyPattern !== null) {
+            app.log(
+              `getEvents: Only included events for calendar '${name}' retrieved. Included entry count for calendar: ${allValuesOrIncludedOnly.length}. Time used: ${getWorkTime(retrieveCalendarEnd, getAllValuesOrIncludedOnlyEnd)}`
+            );
+          }
+
           const activeEvents: CalendarEvent[] = await getActiveEvents({
             app,
             variableMgmt,
             timezone: app.homey.clock.getTimezone(),
-            data: dataValues,
+            data: allValuesOrIncludedOnly,
             eventLimit,
             calendarName: name,
             logAllEvents
@@ -214,9 +256,10 @@ export const getEvents = async (
           // make sure V8 can GC everything related to the calendar data
           data = null;
           dataValues.length = 0;
+          allValuesOrIncludedOnly.length = 0;
 
           app.log(
-            `getEvents: Active events for calendar '${name}' updated. Event count: ${activeEvents.length}. Time used: ${getWorkTime(retrieveCalendarEnd, new Date())}`
+            `getEvents: Active events for calendar '${name}' updated. Event count: ${activeEvents.length}. Time used: ${getWorkTime(getAllValuesOrIncludedOnlyEnd, new Date())}`
           );
           calendarsEvents.push({ name, events: activeEvents });
           calendarsMetadata.push({
@@ -226,7 +269,7 @@ export const getEvents = async (
           });
         } catch (error) {
           app.error(
-            `[ERROR] getEvents: Failed to get active events for calendar '${name}'. Time used: ${getWorkTime(retrieveCalendarEnd, new Date())} ->`,
+            `[ERROR] getEvents: Failed to get allOrIncludedOnly events or active events for calendar '${name}'. Time used: ${getWorkTime(retrieveCalendarEnd, new Date())} ->`,
             error
           );
           const errorString: string | undefined = error instanceof Error ? error.message : undefined;
@@ -248,7 +291,7 @@ export const getEvents = async (
 
           // set a failed setting value to show an error message on settings page
           calendars[i] = {
-            name,
+            ...calendars[i],
             uri,
             failed: errorString
           };
@@ -274,7 +317,7 @@ export const getEvents = async (
         if (previousCalendar) {
           calendarsEvents.push(previousCalendar);
           app.log(
-            `getEvents: Calendar '${name}' do have ${previousCalendar.events.length} events which will be kept as is until next successful synchronization!`
+            `[WARN] getEvents: Calendar '${name}' do have ${previousCalendar.events.length} events which will be kept as is until next successful synchronization!`
           );
         }
       }
@@ -302,6 +345,30 @@ export const getEvents = async (
         });
       } catch (triggerError) {
         app.error("[ERROR] getEvents: Failed to trigger synchronization error for changed calendars ->", triggerError);
+      }
+    }
+
+    try {
+      if (variableMgmt.calendars && variableMgmt.calendars.length > 0 && calendarsEvents.length > 0) {
+        const deletedCalendarsEvents: Calendar[] = filterDeletedCalendarsEvents({
+          app,
+          oldCalendars: variableMgmt.calendars,
+          newCalendars: calendarsEvents
+        });
+        await triggerDeletedCalendarsEvents(app, variableMgmt, deletedCalendarsEvents);
+      }
+    } catch (error) {
+      app.error("[ERROR] getEvents: Failed to filter/trigger deleted calendars ->", error);
+
+      try {
+        await triggerSynchronizationError({
+          app,
+          variableMgmt,
+          calendar: "Deleted calendars events",
+          error: error as Error | string
+        });
+      } catch (triggerError) {
+        app.error("[ERROR] getEvents: Failed to trigger synchronization error for deleted calendars ->", triggerError);
       }
     }
 

@@ -11,10 +11,30 @@
     "saved_alert": "Configuraciones guardadas",
     "uri_load_failure": "No se pudo cargar el/los archivo(s) .ics:",
     "icons_info": "Íconos de",
+    "select_empty": "Sin definir",
     "calendars": {
-      "legend": "URI del archivo .ics",
+      "legend": "Configuración del archivo .ics",
       "name": "Nombre del calendario",
-      "uri": "URI"
+      "uri": "URI",
+      "include_only": {
+        "pattern_description": "Filtra los eventos comparando la propiedad seleccionada con el texto de coincidencia (distingue entre mayúsculas y minúsculas). Deja cualquier campo vacío para incluir todos los eventos. Los eventos que no tengan la propiedad seleccionada se excluyen, salvo con <i>No contiene</i> y <i>No es igual a</i>, donde se conservan (un valor ausente nunca coincide con el texto).",
+        "match_type_description": "Tipo de coincidencia",
+        "match_types": {
+          "includes": "Contiene",
+          "not-includes": "No contiene",
+          "starts-with": "Empieza por",
+          "ends-with": "Termina en",
+          "equals": "Es igual a",
+          "not-equals": "No es igual a"
+        },
+        "match_property_description": "Propiedad de coincidencia",
+        "match_properties": {
+          "description": "Descripción",
+          "summary": "Título",
+          "location": "Ubicación"
+        },
+        "match_text_description": "Texto de coincidencia"
+      }
     },
     "calendarColors": {
       "legend": "Colores de calendario",

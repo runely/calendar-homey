@@ -4,6 +4,7 @@ Opsætning
 
 - Åbn indstillinger (konfigurer appen)
     - Indsæt ical-linket og giv det et navn
+        - Vælg, om du vil filtrere, hvilke begivenheder der synkroniseres.
     - Vælg om du vil have automatisk kalender-synkronisering (som standard er aktiveret) (hvis deaktiveret, skal synkroniseringen ske via flow-kort)
     - Vælg intervallet for den automatiske kalender-synkronisering (som standard hvert 15. minut)
     - Ændr dato/klokkeslætsformatet eller brug standardformatet (dit valg)

@@ -1,6 +1,6 @@
 {
   "name": "no.runely.calendar",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -11,7 +11,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
     "@tsconfig/node24": "^24.0.6",
-    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.0.0",
+    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
     "@types/humanize-duration": "^3.27.4",
     "@types/lodash.clonedeep": "^4.5.9",
     "@types/luxon": "^3.7.6",
@@ -30,11 +30,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "build-tests": "tsc -p tsconfig_tests.json",
-    "test": "biome check && npm run build-tests && env TZ=UTC node --test '.build/tests/**/*.test.js'",
+    "test": "biome check && npm run typecheck-settings && npm run build-tests && env TZ=UTC node --test '.build/tests/**/*.test.js'",
     "fix": "biome check --write",
     "refresh": "rm -rf node_modules/ && rm package-lock.json && npm i",
-    "bundle-varMgmt": "npx esbuild ./lib/variable-management.ts --bundle --format=iife --platform=browser --global-name=VariableMgmt --outfile=./settings/variable-management-settings.js",
-    "homey-build": "npm run build && npm run bundle-varMgmt && npm run test && homey app build",
+    "typecheck-settings": "tsc -p tsconfig_settings.json",
+    "build-settings": "npm run typecheck-settings && esbuild ./settings-src/icalcalendar.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=./settings/icalcalendar.js",
+    "homey-build": "npm run build && npm run build-settings && npm run test && homey app build",
     "homey-run": "npm run homey-build && homey app run --remote",
     "homey-run-clean": "npm run homey-build && homey app run --remote --clean",
     "homey-install": "npm run homey-build && homey app install",

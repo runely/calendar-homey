@@ -11,10 +11,30 @@
     "saved_alert": "Settings saved",
     "uri_load_failure": "Failed to load .ics file(s):",
     "icons_info": "Icons by",
+    "select_empty": "Not set",
     "calendars": {
-      "legend": "URI to the .ics file",
+      "legend": "Settings for the .ics file",
       "name": "Calendar name",
-      "uri": "URI"
+      "uri": "URI",
+      "include_only": {
+        "pattern_description": "Filter events by comparing the selected property to the match text (case-sensitive). Leave any field empty to include all events. Events missing the selected property are excluded, except with <i>Does not include</i> and <i>Does not equal</i>, where they are kept (a missing value never matches the text).",
+        "match_type_description": "Match type",
+        "match_types": {
+          "includes": "Includes",
+          "not-includes": "Does not include",
+          "starts-with": "Starts with",
+          "ends-with": "Ends with",
+          "equals": "Equals",
+          "not-equals": "Does not equal"
+        },
+        "match_property_description": "Match property",
+        "match_properties": {
+          "description": "Description",
+          "summary": "Summary",
+          "location": "Location"
+        },
+        "match_text_description": "Match text"
+      }
     },
     "calendarColors": {
       "legend": "Calendar colors",

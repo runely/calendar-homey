@@ -11,10 +11,30 @@
     "saved_alert": "Instellingen opgeslagen",
     "uri_load_failure": "Fout bij het laden van .ics bestand(en):",
     "icons_info": "Icons by",
+    "select_empty": "Niet ingesteld",
     "calendars": {
-      "legend": "URI naar .ics bestand",
+      "legend": "Instellingen voor het .ics-bestand",
       "name": "Kalender naam",
-      "uri": "URI"
+      "uri": "URI",
+      "include_only": {
+        "pattern_description": "Filter afspraken door de geselecteerde eigenschap te vergelijken met de vergelijkingstekst (hoofdlettergevoelig). Laat een veld leeg om alle afspraken op te nemen. Afspraken zonder de geselecteerde eigenschap worden uitgesloten, behalve bij <i>Bevat niet</i> en <i>Is niet gelijk aan</i>, waar ze behouden blijven (een ontbrekende waarde komt nooit overeen met de tekst).",
+        "match_type_description": "Vergelijkingstype",
+        "match_types": {
+          "includes": "Bevat",
+          "not-includes": "Bevat niet",
+          "starts-with": "Begint met",
+          "ends-with": "Eindigt op",
+          "equals": "Is gelijk aan",
+          "not-equals": "Is niet gelijk aan"
+        },
+        "match_property_description": "Vergelijkingseigenschap",
+        "match_properties": {
+          "description": "Beschrijving",
+          "summary": "Titel",
+          "location": "Locatie"
+        },
+        "match_text_description": "Vergelijkingstekst"
+      }
     },
     "calendarColors": {
       "legend": "Kalenderkleuren",

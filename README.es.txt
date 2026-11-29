@@ -4,6 +4,7 @@ Configuración
 
 - Abre la configuración (configura la aplicación)
     - Pega el enlace ical y dale un nombre
+        - Elige si quieres filtrar qué eventos se sincronizan.
     - Elige si quieres la sincronización automática del calendario (por defecto está habilitada) (si está deshabilitada, la sincronización debe realizarse mediante una tarjeta de flujo)
     - Elige el intervalo de la sincronización automática del calendario (por defecto cada 15 minutos)
     - Cambia el formato de fecha/hora o usa el predeterminado (a tu elección)

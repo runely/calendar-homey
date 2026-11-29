@@ -47,7 +47,7 @@ export type CalendarMetaData = {
   lastSuccessfullSync?: string;
 };
 
-export type ConditionCaller = "condition" | "changedEvent";
+export type ConditionCaller = "condition" | "changedEvent" | "deletedEvent" | "event_added" | "event_added_calendar";
 
 export type ConvertToMinutesType = undefined | "1" | "2" | "3" | "4";
 
@@ -74,9 +74,32 @@ export type HasDataTruthyType = boolean | number | [] | string | object;
 
 export type HasDataType = HasDataFalsyType | HasDataTruthyType;
 
+export type IncludeOnlyPatternType =
+  | "includes"
+  | "not-includes"
+  | "starts-with"
+  | "ends-with"
+  | "equals"
+  | "not-equals";
+
+export type IncludeOnlyPatternProperty = "description" | "summary" | "location";
+
+export type IncludeOnlyPattern = {
+  type: IncludeOnlyPatternType;
+  property: IncludeOnlyPatternProperty;
+  text: string;
+};
+
+export type IncludeOnlyPatternParseResult =
+  | { ok: true; value: IncludeOnlyPattern | null }
+  | { ok: false; error: string };
+
 export type IcalSettingEntry = {
   name: string;
   uri: string;
+  includeOnlyPatternText?: string;
+  includeOnlyPatternType?: IncludeOnlyPatternType;
+  includeOnlyPatternProperty?: IncludeOnlyPatternProperty;
   failed?: string;
 };
 
@@ -154,6 +177,7 @@ export type TriggerFlowTokens = {
   event_weekday_readable?: string;
   event_month_readable?: string;
   event_date_of_month?: number;
+  event_ongoing?: boolean;
 };
 
 export type TriggerState = {

@@ -4,6 +4,7 @@ Oppsett
 
 - Åpne innstillinger (konfigurer app)
     - Lim inn ical-lenken og gi den et navn
+        - Velg om du vil filtrere hvilke avtaler som skal synkroniseres.
     - Velg om du ønsker automatisk kalendersynkronisering (standardinnstillingen er aktivert) (hvis deaktivert, må synkronisering gjøres via flytkort)
     - Velg intervallet for automatisk kalendersynkronisering (standardinnstillingen er hvert 15. minutt)
     - Endre dato-/tidsformat eller bruk standardverdiene (ditt valg)

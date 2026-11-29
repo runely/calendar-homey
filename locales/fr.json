@@ -11,10 +11,30 @@
     "saved_alert": "Paramètres sauvegardés",
     "uri_load_failure": "Échec du chargement du ou des fichiers .ics :",
     "icons_info": "Icônes par",
+    "select_empty": "Non défini",
     "calendars": {
-      "legend": "URI vers le fichier .ics",
+      "legend": "Paramètres du fichier .ics",
       "name": "Nom du calendrier",
-      "uri": "URI"
+      "uri": "URI",
+      "include_only": {
+        "pattern_description": "Filtrez les événements en comparant la propriété sélectionnée au texte de correspondance (sensible à la casse). Laissez un champ vide pour inclure tous les événements. Les événements sans la propriété sélectionnée sont exclus, sauf avec <i>Ne contient pas</i> et <i>N'est pas égal à</i>, où ils sont conservés (une valeur absente ne correspond jamais au texte).",
+        "match_type_description": "Type de correspondance",
+        "match_types": {
+          "includes": "Contient",
+          "not-includes": "Ne contient pas",
+          "starts-with": "Commence par",
+          "ends-with": "Se termine par",
+          "equals": "Est égal à",
+          "not-equals": "N'est pas égal à"
+        },
+        "match_property_description": "Propriété de correspondance",
+        "match_properties": {
+          "description": "Description",
+          "summary": "Titre",
+          "location": "Lieu"
+        },
+        "match_text_description": "Texte de correspondance"
+      }
     },
     "calendarColors": {
       "legend": "Couleurs de calendrier",

@@ -4,6 +4,7 @@ Konfiguracja
 
 - Otwórz ustawienia (konfiguruj aplikację)
     - Wklej link ical i nadaj mu nazwę
+        - Wybierz, czy chcesz filtrować, które wydarzenia mają być synchronizowane.
     - Wybierz, czy chcesz automatyczną synchronizację kalendarza (domyślnie włączona) (jeśli wyłączona, synchronizacja musi być przeprowadzona za pomocą karty przepływu)
     - Wybierz interwał automatycznej synchronizacji kalendarza (domyślnie co 15 minut)
     - Zmień format daty/godziny lub użyj domyślnego (twoje wybór)

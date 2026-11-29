@@ -13,6 +13,7 @@ A separate [test tool is created](https://github.com/runely/calendar-homey-test)
 
 - Open settings (configure app)
     - Paste in the ical link and give it a name
+      - Choose if you want to filter which events to synchronize in
     - Choose if you want automatic calendar synchronization (defaults to enabled) (if disabled, synchronization must be done by flow card)
     - Choose the interval of the automatic calendar synchronization (defaults to every 15th minute)
     - Change the date/time format or use the default (your choice)
@@ -116,6 +117,8 @@ You can use the action card `Delete local event by title` to remove any local ev
         - The event has the `CREATED` property
         - The created events start time is inside the current datetime frame being synced in
         - The created event is created within the last 24 hours
+- **Event deleted** - *will trigger when an already existing, non-finished event is deleted*
+- **Event deleted from calendar** - *will trigger when an already existing, non-finished event is deleted from specified calendar*
 - **Synchronization error occurred** - *will trigger when a synchronization error occurs with one of your calendars*
 
 #### Calendar providers not using the `CREATED` property
@@ -162,10 +165,10 @@ These calendar providers do not use (or at least not for all events) the `CREATE
     - Read from **X-MICROSOFT-CDO-BUSYSTATUS** or **MICROSOFT-CDO-BUSYSTATUS**
 - Meeting URL
     - Read from **description** for `Microsoft Teams`, `Apple FaceTime`, `Google Meet` and the generic meeting url pattern (----( Video )----\nhttp://meet.url/123-4567-890\n---===---)
-- Start date *(only `Event added`)*
-- Start time *(only `Event added`)*
-- End date *(only `Event added`)*
-- End time *(only `Event added`)*
+- Start date
+- Start time
+- End date
+- End time
 - Calendar error *(only `Synchronization error occurred`)*
 - UID *(only `Synchronization error occurred`)*
 
@@ -248,6 +251,15 @@ Visit [this tutorial](https://community.athom.com/t/trigger-a-flow-using-calenda
 
 ## Changelog
 
+- 3.5.0
+  - Updated `@types/homey` to **npm:homey-apps-sdk-v3-types@^1.8.4** since it contained the bugfix reported in https://github.com/athombv/homey-apps-sdk-issues/issues/493
+  - Added token `Is ongoing` to triggers `Event added` and `Event added in calendar`
+  - Added tokens:
+    - `Start date` and `Start time` to trigger `Event starts in`
+    - `End date` and `End time` to trigger `Event ends in`
+  - Added triggers `Event deleted` and `Event deleted from calendar`
+  - Added possibility to only import events where a selected property matches a certain **word** or **phrase**
+  - Refactor: Migrated entire settings page from JS to TS
 - 3.4.0
   - `Upcoming events` widget improvements [Thanks to @XeroxQ](https://github.com/XeroxQ)
     - Fixed height option
