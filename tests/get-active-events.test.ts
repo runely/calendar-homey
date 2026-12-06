@@ -176,7 +176,8 @@ describe("getActiveEvents returns", async () => {
           uid.startsWith("hidden2_") ||
           uid.startsWith("hidden4_") ||
           uid.startsWith("hidden5_") ||
-          uid.startsWith("hidden6_")
+          uid.startsWith("hidden6_") ||
+          uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
       )
     );
   });
@@ -215,7 +216,17 @@ describe("getActiveEvents returns", async () => {
         "Summary"
       );
 
-      assert.ok(uids.every((uid: string) => !uid.startsWith("hidden4_")));
+      assert.ok(
+        uids.every(
+          (uid: string) =>
+            uid.startsWith("hidden_") ||
+            uid.startsWith("hidden2_") ||
+            uid.startsWith("hidden3_") ||
+            uid.startsWith("hidden5_") ||
+            uid.startsWith("hidden6_") ||
+            uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
+        )
+      );
     });
 
     await test("by description", async () => {
@@ -226,7 +237,17 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.ok(uids.every((uid: string) => !uid.startsWith("hidden5_")));
+      assert.ok(
+        uids.every(
+          (uid: string) =>
+            uid.startsWith("hidden_") ||
+            uid.startsWith("hidden2_") ||
+            uid.startsWith("hidden3_") ||
+            uid.startsWith("hidden4_") ||
+            uid.startsWith("hidden6_") ||
+            uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
+        )
+      );
     });
 
     await test("by location", async () => {
@@ -237,7 +258,17 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.ok(uids.every((uid: string) => !uid.startsWith("hidden6_")));
+      assert.ok(
+        uids.every(
+          (uid: string) =>
+            uid.startsWith("hidden_") ||
+            uid.startsWith("hidden2_") ||
+            uid.startsWith("hidden3_") ||
+            uid.startsWith("hidden4_") ||
+            uid.startsWith("hidden5_") ||
+            uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
+        )
+      );
     });
   });
 
@@ -273,7 +304,8 @@ describe("getActiveEvents returns", async () => {
             uid.startsWith("hidden3_") ||
             uid.startsWith("hidden4_") ||
             uid.startsWith("hidden5_") ||
-            uid.startsWith("hidden6_")
+            uid.startsWith("hidden6_") ||
+            uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
         )
       );
     });
@@ -293,7 +325,8 @@ describe("getActiveEvents returns", async () => {
             uid.startsWith("hidden2_") ||
             uid.startsWith("hidden3_") ||
             uid.startsWith("hidden4_") ||
-            uid.startsWith("hidden6_")
+            uid.startsWith("hidden6_") ||
+            uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
         )
       );
     });
@@ -313,7 +346,8 @@ describe("getActiveEvents returns", async () => {
             uid.startsWith("hidden2_") ||
             uid.startsWith("hidden3_") ||
             uid.startsWith("hidden4_") ||
-            uid.startsWith("hidden5_")
+            uid.startsWith("hidden5_") ||
+            uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
         )
       );
     });

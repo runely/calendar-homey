@@ -147,14 +147,28 @@ const shouldIncludeEventChecker = (
 ): boolean => {
   const shouldIncludeResult: IncludeOnlyPatternEventResult = shouldIncludeEvent(event, includeOnlyPattern);
 
-  if (shouldIncludeResult.decision === "PropertyOk") {
+  if (shouldIncludeResult.decision === "MissingPropertyWithNegativeMatchType") {
+    app.log(
+      `[WARN] getActiveEvents/shouldIncludeEventChecker: ${includeOnlyPattern.property} property field is not present on ${eventUid} but it still satisfies on '${includeOnlyPattern.type}' '${includeOnlyPattern.text}'`
+    );
+    return true;
+  }
+
+  if (shouldIncludeResult.decision === "MissingPropertyWithPositiveMatchType") {
+    app.log(
+      `[WARN] getActiveEvents/shouldIncludeEventChecker: ${includeOnlyPattern.property} property field is not present on ${eventUid} and will be skipped`
+    );
+    return false;
+  }
+
+  if (shouldIncludeResult.decision === "PropertyExists") {
     return shouldIncludeResult.result;
   }
 
   app.error(
-    `[ERROR] getActiveEvents/shouldIncludeEventChecker: Failed to match value field '${includeOnlyPattern.property}' on ${eventUid}: ${shouldIncludeResult.error}. Event will NOT be skipped`
+    `[ERROR] getActiveEvents/shouldIncludeEventChecker: Failed to match value field '${includeOnlyPattern.property}' on ${eventUid}: ${shouldIncludeResult.error}. Event will be skipped`
   );
-  return true;
+  return false;
 };
 
 export const getActiveEvents = async (options: GetActiveEventsOptions): Promise<CalendarEvent[]> => {

@@ -2,11 +2,14 @@ import type { ParameterValue, VEvent } from "node-ical";
 import type {
   IncludeOnlyPattern,
   IncludeOnlyPatternEventResult,
-  IncludeOnlyPatternProperty
+  IncludeOnlyPatternProperty,
+  IncludeOnlyPatternType
 } from "../types/IcalCalendar.type.js";
 
 const getPatternPropertyValue = (value: VEvent, patternProperty: IncludeOnlyPatternProperty): ParameterValue =>
   value[patternProperty] as ParameterValue;
+
+const isNegativeMatchType = (type: IncludeOnlyPatternType): boolean => type === "not-includes" || type === "not-equals";
 
 const matchValueField = (value: string, pattern: IncludeOnlyPattern): boolean => {
   switch (pattern.type) {
@@ -27,17 +30,24 @@ const matchValueField = (value: string, pattern: IncludeOnlyPattern): boolean =>
 
 export const shouldIncludeEvent = (event: VEvent, pattern: IncludeOnlyPattern): IncludeOnlyPatternEventResult => {
   const valueField: ParameterValue = getPatternPropertyValue(event, pattern.property);
+  if (valueField === undefined) {
+    return {
+      decision: isNegativeMatchType(pattern.type)
+        ? "MissingPropertyWithNegativeMatchType"
+        : "MissingPropertyWithPositiveMatchType"
+    };
+  }
 
   try {
     if (typeof valueField === "string") {
       return {
-        decision: "PropertyOk",
+        decision: "PropertyExists",
         result: matchValueField(valueField, pattern)
       };
     }
 
     return {
-      decision: "PropertyOk",
+      decision: "PropertyExists",
       result: matchValueField(valueField.val, pattern)
     };
   } catch (error) {

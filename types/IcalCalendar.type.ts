@@ -92,7 +92,13 @@ export type IncludeOnlyPattern = {
 
 export type IncludeOnlyPatternEventResult =
   | {
-      decision: "PropertyOk";
+      decision: "MissingPropertyWithNegativeMatchType";
+    }
+  | {
+      decision: "MissingPropertyWithPositiveMatchType";
+    }
+  | {
+      decision: "PropertyExists";
       result: boolean;
     }
   | {
