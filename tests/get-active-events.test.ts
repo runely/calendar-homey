@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { before, describe, test } from "node:test";
+import { describe, test } from "node:test";
 
 import nodeIcal, { type CalendarComponent, type CalendarResponse, type DateWithTimeZone, type VEvent } from "node-ical";
 
@@ -7,12 +7,19 @@ import { getActiveEvents } from "../lib/get-active-events.js";
 import { varMgmt } from "../lib/variable-management";
 import locale from "../locales/en.json";
 
-import type { CalendarEvent } from "../types/IcalCalendar.type";
+import type {
+  CalendarEvent,
+  IncludeOnlyPattern,
+  IncludeOnlyPatternProperty,
+  IncludeOnlyPatternType
+} from "../types/IcalCalendar.type";
 import type { SettingEventLimit } from "../types/VariableMgmt.type";
 
 import { constructedApp } from "./lib/construct-app.js";
 
-const data: CalendarResponse = nodeIcal.sync.parseFile("./tests/data/calendar.ics");
+type IncludedEventsAndUids = [CalendarEvent[], string[]];
+
+const data: (CalendarComponent | undefined)[] = Object.values(nodeIcal.sync.parseFile("./tests/data/calendar.ics"));
 const invalidTimezone: CalendarResponse = nodeIcal.sync.parseFile("./tests/data/calendar-invalid-timezone.ics");
 
 const eventLimit: SettingEventLimit = {
@@ -20,40 +27,58 @@ const eventLimit: SettingEventLimit = {
   type: "weeks"
 };
 
+const localTimeZone: string = "UTC";
+
 constructedApp.homey.__ = () => locale.locale.luxon;
 constructedApp.homey.settings.get = () => undefined;
 
 varMgmt.hitCount.data = "";
 
-let activeEvents: CalendarEvent[];
-let onceAWeekEvents: CalendarEvent[];
-let alwaysOngoingEvents: CalendarEvent[];
-let dataNoTzId: CalendarEvent[];
+const getIncludedEventsAndUids = async (
+  calendarData: (CalendarComponent | undefined)[] = data,
+  property: IncludeOnlyPatternProperty | undefined = undefined,
+  type: IncludeOnlyPatternType | undefined = undefined,
+  text: string | undefined = undefined
+): Promise<IncludedEventsAndUids> => {
+  let includeOnlyPattern: IncludeOnlyPattern | null = null;
+  if (property !== undefined && type !== undefined && text !== undefined) {
+    includeOnlyPattern = {
+      property,
+      type,
+      text
+    };
+  }
 
-describe("getActiveEvents returns an array", () => {
-  before(async () => {
-    activeEvents = await getActiveEvents({
-      app: constructedApp,
-      variableMgmt: varMgmt,
-      timezone: "UTC",
-      data: Object.values(data),
-      eventLimit,
-      calendarName: "Test",
-      logAllEvents: false
-    });
-
-    onceAWeekEvents = activeEvents.filter((event: CalendarEvent) => event.summary === "OnceAWeek");
-    alwaysOngoingEvents = activeEvents.filter((event: CalendarEvent) => event.summary === "AlwaysOngoing");
+  const activeEvents: CalendarEvent[] = await getActiveEvents({
+    app: constructedApp,
+    variableMgmt: varMgmt,
+    timezone: localTimeZone,
+    data: calendarData,
+    eventLimit,
+    calendarName: "WithPattern",
+    logAllEvents: false,
+    includeOnlyPattern
   });
 
-  test("Where all 'OnceAWeek' events has a unique uid", () => {
+  return [activeEvents, activeEvents.map((event: CalendarEvent) => event.uid)];
+};
+
+describe("getActiveEvents returns an array", async () => {
+  await test("Where all events has a unique uid", async () => {
+    const [activeEvents, _]: IncludedEventsAndUids = await getIncludedEventsAndUids();
+
+    const onceAWeekEvents: CalendarEvent[] = activeEvents.filter(
+      (event: CalendarEvent) => event.summary === "OnceAWeek"
+    );
+    const alwaysOngoingEvents: CalendarEvent[] = activeEvents.filter(
+      (event: CalendarEvent) => event.summary === "AlwaysOngoing"
+    );
+
     assert.strictEqual(
       onceAWeekEvents.filter((event: CalendarEvent) => event.uid === `hidden_${event.start.toISODate()}`).length,
       onceAWeekEvents.length
     );
-  });
 
-  test("Where all 'AlwaysOngoing' events has a unique uid", () => {
     assert.strictEqual(
       alwaysOngoingEvents.filter((event: CalendarEvent) => event.uid === `hidden2_${event.start.toISODate()}`).length,
       alwaysOngoingEvents.length
@@ -63,19 +88,13 @@ describe("getActiveEvents returns an array", () => {
 
 describe("getActiveEvents filter out", () => {
   test('Events where "DTSTART" is missing', async () => {
-    const dataNoStart: CalendarResponse = nodeIcal.sync.parseFile("./tests/data/calendar-missing-start.ics");
-    const activeEvents = await getActiveEvents({
-      app: constructedApp,
-      variableMgmt: varMgmt,
-      timezone: "UTC",
-      data: Object.values(dataNoStart),
-      eventLimit,
-      calendarName: "Test",
-      logAllEvents: false
-    });
+    const dataNoStart: (CalendarComponent | undefined)[] = Object.values(
+      nodeIcal.sync.parseFile("./tests/data/calendar-missing-start.ics")
+    );
+    const [activeEvents, _]: IncludedEventsAndUids = await getIncludedEventsAndUids(dataNoStart);
 
     assert.strictEqual(
-      Object.values(dataNoStart).filter((event: CalendarComponent | undefined) => event?.type === "VEVENT").length,
+      dataNoStart.filter((event: CalendarComponent | undefined) => event?.type === "VEVENT").length,
       1
     );
     assert.strictEqual(activeEvents.length, 0);
@@ -83,7 +102,7 @@ describe("getActiveEvents filter out", () => {
 });
 
 describe('When "DTEND" is missing', () => {
-  test('"DTEND" is set to "DTSTART"', () => {
+  test('"DTEND" is set to "DTSTART" by "node-ical"', () => {
     const dataNoEnd: CalendarResponse = nodeIcal.sync.parseFile("./tests/data/calendar-missing-end.ics");
     const dataNoEndEvent: VEvent = dataNoEnd["noEnd"] as VEvent;
     const { start, end } = dataNoEndEvent;
@@ -95,7 +114,7 @@ describe('When "DTEND" is missing', () => {
 });
 
 describe('When "SUMMARY" is missing', () => {
-  test('"SUMMARY" is undefined', () => {
+  test('"SUMMARY" is set as undefined by "node-ical"', () => {
     const dataNoSummary = nodeIcal.sync.parseFile("./tests/data/calendar-missing-summary.ics");
     const dataNoSummaryEvent: VEvent = dataNoSummary["noSummary"] as VEvent;
     const { summary } = dataNoSummaryEvent;
@@ -104,37 +123,27 @@ describe('When "SUMMARY" is missing', () => {
   });
 });
 
-describe('When "TZID" is missing', () => {
-  const localTimeZone: string = "UTC";
+describe('When "TZID" is missing', async () => {
+  await test("on an event, zoneName should be timezone used on system", async () => {
+    const [dataNoTzId, _]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+      Object.values(nodeIcal.sync.parseFile("./tests/data/calendar-missing-timezone.ics"))
+    );
 
-  before(async () => {
-    dataNoTzId = await getActiveEvents({
-      app: constructedApp,
-      variableMgmt: varMgmt,
-      timezone: localTimeZone,
-      data: Object.values(nodeIcal.sync.parseFile("./tests/data/calendar-missing-timezone.ics")),
-      eventLimit,
-      calendarName: "Test",
-      logAllEvents: false
-    });
-  });
-
-  test("on a recurring event, zoneName should be timezone used on system", () => {
-    const dataNoTzIdEvent: CalendarEvent | undefined = dataNoTzId.find(
+    // recurring event
+    const dataNoTzIdRecurringEvent: CalendarEvent | undefined = dataNoTzId.find(
       (event: CalendarEvent) => event.summary === "RecurringNoTzid"
     );
 
-    assert.ok(dataNoTzIdEvent !== undefined);
-    assert.strictEqual(dataNoTzIdEvent?.start.zoneName, localTimeZone);
-  });
+    assert.ok(dataNoTzIdRecurringEvent !== undefined);
+    assert.strictEqual(dataNoTzIdRecurringEvent.start.zoneName, localTimeZone);
 
-  test("on a regular event, zoneName should be timezone used on system", () => {
-    const dataNoTzIdEvent: CalendarEvent | undefined = dataNoTzId.find(
+    // regular event
+    const dataNoTzIdRegularEvent: CalendarEvent | undefined = dataNoTzId.find(
       (event: CalendarEvent) => event.summary === "RegularNoTzid"
     );
 
-    assert.ok(dataNoTzIdEvent !== undefined);
-    assert.strictEqual(dataNoTzIdEvent?.start.zoneName, localTimeZone);
+    assert.ok(dataNoTzIdRegularEvent !== undefined);
+    assert.strictEqual(dataNoTzIdRegularEvent.start.zoneName, localTimeZone);
   });
 });
 
@@ -154,4 +163,219 @@ describe('Invalid timezone should have been replaced by "node-ical"', () => {
       assert.ok(!(eventEnd.tz === event.summary));
     });
   }
+});
+
+describe("getActiveEvents returns", async () => {
+  await test("all events when no include pattern is given", async () => {
+    const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids();
+
+    assert.ok(
+      uids.every(
+        (uid: string) =>
+          uid.startsWith("hidden_") ||
+          uid.startsWith("hidden2_") ||
+          uid.startsWith("hidden4_") ||
+          uid.startsWith("hidden5_") ||
+          uid.startsWith("hidden6_")
+      )
+    );
+  });
+
+  await describe("events where 'includes' pattern", async () => {
+    await test("by summary", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "summary", "includes", "Summary");
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden4_")));
+    });
+
+    await test("by description", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "description",
+        "includes",
+        "Summary"
+      );
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden5_")));
+    });
+
+    await test("by location", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "location", "includes", "Summary");
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
+    });
+  });
+
+  await describe("events where 'not-includes' pattern", async () => {
+    await test("by summary", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "summary",
+        "not-includes",
+        "Summary"
+      );
+
+      assert.ok(uids.every((uid: string) => !uid.startsWith("hidden4_")));
+    });
+
+    await test("by description", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "description",
+        "not-includes",
+        "ThisOne"
+      );
+
+      assert.ok(uids.every((uid: string) => !uid.startsWith("hidden5_")));
+    });
+
+    await test("by location", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "location",
+        "not-includes",
+        "ThisOne"
+      );
+
+      assert.ok(uids.every((uid: string) => !uid.startsWith("hidden6_")));
+    });
+  });
+
+  await describe("events where 'equals' pattern", async () => {
+    await test("by summary", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "summary", "equals", "Summary");
+
+      assert.equal(uids.length, 0);
+    });
+
+    await test("by description", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "description", "equals", "ThisOne");
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden5_")));
+    });
+
+    await test("by location", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "location", "equals", "ThisOne");
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
+    });
+  });
+
+  await describe("events where 'not-equals' pattern", async () => {
+    await test("by summary", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "summary", "not-equals", "Summary");
+
+      assert.ok(
+        uids.every(
+          (uid: string) =>
+            uid.startsWith("hidden_") ||
+            uid.startsWith("hidden2_") ||
+            uid.startsWith("hidden3_") ||
+            uid.startsWith("hidden4_") ||
+            uid.startsWith("hidden5_") ||
+            uid.startsWith("hidden6_")
+        )
+      );
+    });
+
+    await test("by description", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "description",
+        "not-equals",
+        "ThisOne"
+      );
+
+      assert.ok(
+        uids.every(
+          (uid: string) =>
+            uid.startsWith("hidden_") ||
+            uid.startsWith("hidden2_") ||
+            uid.startsWith("hidden3_") ||
+            uid.startsWith("hidden4_") ||
+            uid.startsWith("hidden6_")
+        )
+      );
+    });
+
+    await test("by location", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "location",
+        "not-equals",
+        "ThisOne"
+      );
+
+      assert.ok(
+        uids.every(
+          (uid: string) =>
+            uid.startsWith("hidden_") ||
+            uid.startsWith("hidden2_") ||
+            uid.startsWith("hidden3_") ||
+            uid.startsWith("hidden4_") ||
+            uid.startsWith("hidden5_")
+        )
+      );
+    });
+  });
+
+  await describe("events where 'starts-with' pattern", async () => {
+    await test("by summary", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "summary",
+        "starts-with",
+        "Summary"
+      );
+
+      assert.equal(uids.length, 0);
+    });
+
+    await test("by description", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "description",
+        "starts-with",
+        "ThisOne"
+      );
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden5_")));
+    });
+
+    await test("by location", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "location",
+        "starts-with",
+        "ThisOne"
+      );
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
+    });
+  });
+
+  await describe("events where 'ends-with' pattern", async () => {
+    await test("by summary", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "summary", "ends-with", "Summary");
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden4_")));
+    });
+
+    await test("by description", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(
+        data,
+        "description",
+        "ends-with",
+        "ThisOne"
+      );
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden5_")));
+    });
+
+    await test("by location", async () => {
+      const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "location", "ends-with", "ThisOne");
+
+      assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
+    });
+  });
 });

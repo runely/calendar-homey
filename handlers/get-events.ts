@@ -9,7 +9,6 @@ import {
   generateTokens
 } from "../lib/generate-token-configuration.js";
 import { getActiveEvents } from "../lib/get-active-events.js";
-import { getAllValuesOrIncludedOnly } from "../lib/get-all-values-or-included-only.js";
 import { getEventUids } from "../lib/get-event-uids.js";
 import { getNewEvents } from "../lib/get-new-events.js";
 import { parseIncludeOnlyPattern } from "../lib/include-only-pattern.js";
@@ -124,21 +123,6 @@ export const getEvents = async (
         continue;
       }
 
-      // stored settings are untrusted: validate here so the filter only ever sees known types/properties
-      const includeOnlyPatternResult: IncludeOnlyPatternParseResult = parseIncludeOnlyPattern(
-        calendars[i].includeOnlyPatternType,
-        calendars[i].includeOnlyPatternProperty,
-        calendars[i].includeOnlyPatternText
-      );
-      if (!includeOnlyPatternResult.ok) {
-        app.log(
-          `[WARN] getEvents: Calendar '${name}': ${includeOnlyPatternResult.error}. Include only filter is ignored and all events are imported`
-        );
-      }
-      const includeOnlyPattern: IncludeOnlyPattern | null = includeOnlyPatternResult.ok
-        ? includeOnlyPatternResult.value
-        : null;
-
       if (!/(http|https|webcal):\/\/.+/gi.exec(uri)) {
         app.log(`[WARN] getEvents: Uri for calendar '${name}' is invalid. Skipping...`);
         const failed: string = `Uri for calendar '${name}' is invalid. Missing "http://", "https://" or "webcal://"`;
@@ -212,6 +196,26 @@ export const getEvents = async (
       }
 
       if (data) {
+        // stored settings are untrusted: validate here so the filter only ever sees known types/properties
+        const includeOnlyPatternResult: IncludeOnlyPatternParseResult = parseIncludeOnlyPattern(
+          calendars[i].includeOnlyPatternType,
+          calendars[i].includeOnlyPatternProperty,
+          calendars[i].includeOnlyPatternText
+        );
+        if (!includeOnlyPatternResult.ok) {
+          app.log(
+            `[WARN] getEvents: Calendar '${name}': ${includeOnlyPatternResult.error}. Include only filter is ignored and all active events will be imported`
+          );
+        }
+        const includeOnlyPattern: IncludeOnlyPattern | null = includeOnlyPatternResult.ok
+          ? includeOnlyPatternResult.value
+          : null;
+        if (includeOnlyPattern !== null) {
+          app.log(
+            `getEvents: Include only pattern is configured for calendar '${name}': Only events where '${includeOnlyPattern.property}' '${includeOnlyPattern.type}' '${includeOnlyPattern.text}' will be imported!`
+          );
+        }
+
         // remove failed setting if it exists for calendar
         if (calendars[i].failed) {
           const { failed: _failed, ...calendarWithoutFailed } = calendars[i];
@@ -231,35 +235,23 @@ export const getEvents = async (
             `getEvents: Events for calendar '${name}' retrieved. Total entry count for calendar: ${dataValues.length}. Time used: ${getWorkTime(retrieveCalendarStart, retrieveCalendarEnd)}`
           );
 
-          const allValuesOrIncludedOnly: (CalendarComponent | undefined)[] = getAllValuesOrIncludedOnly(
-            app,
-            dataValues,
-            includeOnlyPattern
-          );
-          const getAllValuesOrIncludedOnlyEnd: Date = new Date();
-          if (includeOnlyPattern !== null) {
-            app.log(
-              `getEvents: Only included events for calendar '${name}' retrieved. Included entry count for calendar: ${allValuesOrIncludedOnly.length}. Time used: ${getWorkTime(retrieveCalendarEnd, getAllValuesOrIncludedOnlyEnd)}`
-            );
-          }
-
           const activeEvents: CalendarEvent[] = await getActiveEvents({
             app,
             variableMgmt,
             timezone: app.homey.clock.getTimezone(),
-            data: allValuesOrIncludedOnly,
+            data: dataValues,
             eventLimit,
             calendarName: name,
-            logAllEvents
+            logAllEvents,
+            includeOnlyPattern
           });
 
           // make sure V8 can GC everything related to the calendar data
           data = null;
           dataValues.length = 0;
-          allValuesOrIncludedOnly.length = 0;
 
           app.log(
-            `getEvents: Active events for calendar '${name}' updated. Event count: ${activeEvents.length}. Time used: ${getWorkTime(getAllValuesOrIncludedOnlyEnd, new Date())}`
+            `getEvents: Active events for calendar '${name}' updated. Event count: ${activeEvents.length}. Time used: ${getWorkTime(retrieveCalendarEnd, new Date())}`
           );
           calendarsEvents.push({ name, events: activeEvents });
           calendarsMetadata.push({
@@ -269,7 +261,7 @@ export const getEvents = async (
           });
         } catch (error) {
           app.error(
-            `[ERROR] getEvents: Failed to get allOrIncludedOnly events or active events for calendar '${name}'. Time used: ${getWorkTime(retrieveCalendarEnd, new Date())} ->`,
+            `[ERROR] getEvents: Failed to get active events for calendar '${name}'. Time used: ${getWorkTime(retrieveCalendarEnd, new Date())} ->`,
             error
           );
           const errorString: string | undefined = error instanceof Error ? error.message : undefined;

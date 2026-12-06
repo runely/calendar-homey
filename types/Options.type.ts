@@ -2,7 +2,13 @@ import type { App, FlowCard } from "homey";
 import type { CalendarComponent, VEvent } from "node-ical";
 
 import type { AppTests } from "./Homey.type";
-import type { Calendar, CalendarEvent, CalendarEventUid, LocalJsonEvent } from "./IcalCalendar.type";
+import type {
+  Calendar,
+  CalendarEvent,
+  CalendarEventUid,
+  IncludeOnlyPattern,
+  LocalJsonEvent
+} from "./IcalCalendar.type";
 import type { SettingEventLimit, VariableManagement } from "./VariableMgmt.type";
 
 export type FilterUpdatedCalendarsOptions = {
@@ -22,6 +28,7 @@ export type GetActiveEventsOptions = {
   eventLimit: SettingEventLimit;
   calendarName: string;
   logAllEvents: boolean;
+  includeOnlyPattern: IncludeOnlyPattern | null;
 };
 
 export type GetLocalActiveEventsOptions = {

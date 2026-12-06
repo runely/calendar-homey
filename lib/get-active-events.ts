@@ -6,12 +6,13 @@ import nodeICal from "node-ical";
 import { triggerSynchronizationError } from "../handlers/trigger-cards";
 
 import type { AppTests } from "../types/Homey.type";
-import type { CalendarEvent } from "../types/IcalCalendar.type";
+import type { CalendarEvent, IncludeOnlyPattern, IncludeOnlyPatternEventResult } from "../types/IcalCalendar.type";
 import type { GetActiveEventsOptions } from "../types/Options.type";
 
 import { convertToText, fromEvent } from "./generate-event-object";
 import { hasData } from "./has-data";
 import { getDateTime, getZonedDateTime } from "./luxon-fns";
+import { shouldIncludeEvent } from "./should-include-event.js";
 
 const untilRegexp = /UNTIL=(\d{8}T\d{6})/;
 
@@ -138,8 +139,26 @@ const filterOutUnwantedEvents = (
   return filteredEvents;
 };
 
+const shouldIncludeEventChecker = (
+  app: App | AppTests,
+  event: VEvent,
+  eventUid: string,
+  includeOnlyPattern: IncludeOnlyPattern
+): boolean => {
+  const shouldIncludeResult: IncludeOnlyPatternEventResult = shouldIncludeEvent(event, includeOnlyPattern);
+
+  if (shouldIncludeResult.decision === "PropertyOk") {
+    return shouldIncludeResult.result;
+  }
+
+  app.error(
+    `[ERROR] getActiveEvents/shouldIncludeEventChecker: Failed to match value field '${includeOnlyPattern.property}' on ${eventUid}: ${shouldIncludeResult.error}. Event will NOT be skipped`
+  );
+  return true;
+};
+
 export const getActiveEvents = async (options: GetActiveEventsOptions): Promise<CalendarEvent[]> => {
-  const { app, variableMgmt, calendarName, data, eventLimit, logAllEvents, timezone } = options;
+  const { app, variableMgmt, calendarName, data, eventLimit, logAllEvents, timezone, includeOnlyPattern } = options;
   const zonedNow: DateTime<true> = getZonedDateTime(DateTime.now(), timezone);
   const eventLimitStart: DateTime<true> = zonedNow.startOf("day");
 
@@ -148,6 +167,8 @@ export const getActiveEvents = async (options: GetActiveEventsOptions): Promise<
   const events: CalendarEvent[] = [];
   let recurrenceEventCount: number = 0;
   let regularEventCount: number = 0;
+  let skippedRecurrenceEventCount: number = 0;
+  let skippedRegularEventCount: number = 0;
 
   const actualEvents: VEvent[] = filterOutUnwantedEvents(app, logAllEvents, data, eventLimitStart, eventLimitEnd);
 
@@ -237,11 +258,19 @@ export const getActiveEvents = async (options: GetActiveEventsOptions): Promise<
       }
 
       if (eventInstance.isRecurring) {
-        recurrenceEventCount++;
-
         // NOTE: IF toISODate fails, fallback month will be a single digit IF month is < 10
         const startDateIso: string = startDate.toISODate() || `${startDate.year}-${startDate.month}-${startDate.day}`;
         const recurringEventUid = `${eventInstance.event.uid}_${startDateIso}`;
+
+        if (
+          includeOnlyPattern &&
+          !shouldIncludeEventChecker(app, eventInstance.event, recurringEventUid, includeOnlyPattern)
+        ) {
+          skippedRecurrenceEventCount++;
+          continue;
+        }
+
+        recurrenceEventCount++;
 
         app.log(
           `getActiveEvents - Recurrence Summary: '${eventInstance.summary}' -- Start: '${startDate.toFormat("dd.MM.yyyy HH:mm:ss")}' (${startDate.toISO()} (${startDate.zoneName})) -- End: '${endDate.toFormat("dd.MM.yyyy HH:mm:ss")}' (${endDate.toISO()} (${endDate.zoneName})) -- UID: '${recurringEventUid}' -- DateType: '${eventInstance.isFullDay ? "FULL DAY" : "PARTIAL DAY"}'`
@@ -259,6 +288,14 @@ export const getActiveEvents = async (options: GetActiveEventsOptions): Promise<
           )
         );
 
+        continue;
+      }
+
+      if (
+        includeOnlyPattern &&
+        !shouldIncludeEventChecker(app, eventInstance.event, eventInstance.event.uid, includeOnlyPattern)
+      ) {
+        skippedRegularEventCount++;
         continue;
       }
 
@@ -283,7 +320,9 @@ export const getActiveEvents = async (options: GetActiveEventsOptions): Promise<
   }
 
   if (logAllEvents) {
-    app.log(`getActiveEvents - Recurrences: ${recurrenceEventCount} -- Regulars: ${regularEventCount}`);
+    app.log(
+      `getActiveEvents - Recurrences: ${recurrenceEventCount} -- Regulars: ${regularEventCount} -- SkippedRecurrences: ${skippedRecurrenceEventCount} -- SkippedRegulars: ${skippedRegularEventCount}`
+    );
   }
 
   return events;

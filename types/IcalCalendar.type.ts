@@ -90,6 +90,16 @@ export type IncludeOnlyPattern = {
   text: string;
 };
 
+export type IncludeOnlyPatternEventResult =
+  | {
+      decision: "PropertyOk";
+      result: boolean;
+    }
+  | {
+      decision: "PropertyError";
+      error: string;
+    };
+
 export type IncludeOnlyPatternParseResult =
   | { ok: true; value: IncludeOnlyPattern | null }
   | { ok: false; error: string };
