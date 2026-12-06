@@ -28,12 +28,10 @@ app.homey.__ = (prop: string): string => {
   return prop;
 };
 app.homey.i18n.getLanguage = (): string => "no";
-app.homey.settings.get = (path: string): string => {
-  console.debug("GET : path", path);
+app.homey.settings.get = (_: string): string => {
   return JSON.stringify(runtimeData);
 };
-app.homey.settings.set = (path: string, data: string): void => {
-  console.debug("SET : path", path, "-- data", data);
+app.homey.settings.set = (_: string, data: string): void => {
   runtimeData = JSON.parse(data);
 };
 
@@ -49,12 +47,10 @@ appVariableMgmt.hitCount = {
 
 const appWithoutData: AppTests = deepClone(constructedApp);
 appWithoutData.homey.i18n.getLanguage = (): string => "no";
-appWithoutData.homey.settings.get = (path: string): undefined => {
-  console.debug("GET : path", path);
+appWithoutData.homey.settings.get = (_: string): undefined => {
   return undefined;
 };
-appWithoutData.homey.settings.set = (path: string, data: string): void => {
-  console.debug("SET : path", path, "-- data", data);
+appWithoutData.homey.settings.set = (_: string, data: string): void => {
   runtimeData = JSON.parse(data);
 };
 
