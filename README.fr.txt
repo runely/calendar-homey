@@ -5,6 +5,7 @@ Installation
 - Ouvrir les paramètres (configurer l'application)
     - Collez le lien ical et donnez-lui un nom
         - Choisissez si vous souhaitez filtrer les événements à synchroniser.
+            - Remarque : Lorsqu'un filtre est appliqué, les déclencheurs "Événement supprimé" et "Événement supprimé du calendrier" ne sont pas évalués
     - Choisissez si vous souhaitez activer la synchronisation automatique du calendrier (par défaut activée) (si désactivée, la synchronisation doit être effectuée via une carte de flux)
     - Choisissez l'intervalle de la synchronisation automatique du calendrier (par défaut toutes les 15 minutes)
     - Modifiez le format de date/heure ou utilisez la valeur par défaut (votre choix)

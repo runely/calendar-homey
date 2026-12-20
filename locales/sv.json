@@ -17,7 +17,7 @@
       "name": "Kalendernamn",
       "uri": "Sökväg",
       "include_only": {
-        "pattern_description": "Filtrera händelser genom att jämföra den valda egenskapen med matchningstexten (skiftlägeskänsligt). Lämna ett fält tomt för att inkludera alla händelser. Händelser som saknar den valda egenskapen utesluts, utom med <i>Innehåller inte</i> och <i>Är inte lika med</i>, där de behålls (ett saknat värde matchar aldrig texten).",
+        "pattern_description": "Filtrera händelser genom att jämföra den valda egenskapen med matchningstexten (skiftlägeskänsligt). Lämna ett fält tomt för att inkludera alla händelser. Händelser som saknar den valda egenskapen utesluts, utom med <i>Innehåller inte</i> och <i>Är inte lika med</i>, där de behålls (ett saknat värde matchar aldrig texten).<br/><b>Obs: När ett filter används utvärderas inte utlösarna 'Evenemang borttaget' och 'Evenemang borttaget från kalendern'</b>",
         "match_type_description": "Matchningstyp",
         "match_types": {
           "includes": "Innehåller",

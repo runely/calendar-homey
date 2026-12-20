@@ -18,7 +18,9 @@ export type FilterUpdatedCalendarsOptions = {
   newCalendars: Calendar[];
 };
 
-export type FilterDeletedCalendarsEventsOptions = Omit<FilterUpdatedCalendarsOptions, "variableMgmt">;
+export type FilterDeletedCalendarsEventsOptions = Omit<FilterUpdatedCalendarsOptions, "variableMgmt"> & {
+  skipDeleteCheckForCalendarNames: string[];
+};
 
 export type GetActiveEventsOptions = {
   app: App | AppTests;

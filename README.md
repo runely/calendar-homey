@@ -14,6 +14,7 @@ A separate [test tool is created](https://github.com/runely/calendar-homey-test)
 - Open settings (configure app)
     - Paste in the ical link and give it a name
       - Choose if you want to filter which events to synchronize in
+        - **FYI: When a filter is applied, `Event deleted` and `Event deleted from calendar` triggers are not evaluated**
     - Choose if you want automatic calendar synchronization (defaults to enabled) (if disabled, synchronization must be done by flow card)
     - Choose the interval of the automatic calendar synchronization (defaults to every 15th minute)
     - Change the date/time format or use the default (your choice)
@@ -117,8 +118,8 @@ You can use the action card `Delete local event by title` to remove any local ev
         - The event has the `CREATED` property
         - The created events start time is inside the current datetime frame being synced in
         - The created event is created within the last 24 hours
-- **Event deleted** - *will trigger when an already existing, non-finished event is deleted*
-- **Event deleted from calendar** - *will trigger when an already existing, non-finished event is deleted from specified calendar*
+- **Event deleted** - *will trigger when an already existing, non-finished event is deleted, as long as the calendar doesn't have a filter applied*
+- **Event deleted from calendar** - *will trigger when an already existing, non-finished event is deleted from specified calendar, as long as the calendar doesn't have a filter applied*
 - **Synchronization error occurred** - *will trigger when a synchronization error occurs with one of your calendars*
 
 #### Calendar providers not using the `CREATED` property
@@ -254,6 +255,7 @@ Visit [this tutorial](https://community.athom.com/t/trigger-a-flow-using-calenda
 - 3.5.1
   - Moved `include only pattern` checks into **getActiveEvents** to also check against each expanded recurring event.
   - Added tests for `shouldIncludeEvent` alone and through `getActiveEvents`
+  - `Event deleted` and `Event deleted from calendar` does not trigger on calendars that have a IncludeOnlyPattern filter applied since we can't know if the event has been deleted or not synced in because of the filter.
 - 3.5.0
   - Updated `@types/homey` to **npm:homey-apps-sdk-v3-types@^1.8.4** since it contained the bugfix reported in https://github.com/athombv/homey-apps-sdk-issues/issues/493
   - Added token `Is ongoing` to triggers `Event added` and `Event added in calendar`

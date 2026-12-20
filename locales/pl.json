@@ -17,7 +17,7 @@
       "name": "Nazwa kalendarza",
       "uri": "URI",
       "include_only": {
-        "pattern_description": "Filtruj wydarzenia, porównując wybraną właściwość z tekstem dopasowania (z uwzględnieniem wielkości liter). Pozostaw dowolne pole puste, aby uwzględnić wszystkie wydarzenia. Wydarzenia bez wybranej właściwości są wykluczane, z wyjątkiem opcji <i>Nie zawiera</i> i <i>Nie jest równe</i>, gdzie są zachowywane (brakująca wartość nigdy nie pasuje do tekstu).",
+        "pattern_description": "Filtruj wydarzenia, porównując wybraną właściwość z tekstem dopasowania (z uwzględnieniem wielkości liter). Pozostaw dowolne pole puste, aby uwzględnić wszystkie wydarzenia. Wydarzenia bez wybranej właściwości są wykluczane, z wyjątkiem opcji <i>Nie zawiera</i> i <i>Nie jest równe</i>, gdzie są zachowywane (brakująca wartość nigdy nie pasuje do tekstu).<br/><b>Uwaga: Gdy filtr jest zastosowany, wyzwalacze 'Wydarzenie usunięte' i 'Wydarzenie usunięte z kalendarza' nie są sprawdzane</b>",
         "match_type_description": "Typ dopasowania",
         "match_types": {
           "includes": "Zawiera",

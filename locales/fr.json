@@ -17,7 +17,7 @@
       "name": "Nom du calendrier",
       "uri": "URI",
       "include_only": {
-        "pattern_description": "Filtrez les événements en comparant la propriété sélectionnée au texte de correspondance (sensible à la casse). Laissez un champ vide pour inclure tous les événements. Les événements sans la propriété sélectionnée sont exclus, sauf avec <i>Ne contient pas</i> et <i>N'est pas égal à</i>, où ils sont conservés (une valeur absente ne correspond jamais au texte).",
+        "pattern_description": "Filtrez les événements en comparant la propriété sélectionnée au texte de correspondance (sensible à la casse). Laissez un champ vide pour inclure tous les événements. Les événements sans la propriété sélectionnée sont exclus, sauf avec <i>Ne contient pas</i> et <i>N'est pas égal à</i>, où ils sont conservés (une valeur absente ne correspond jamais au texte).<br/><b>Remarque : Lorsqu'un filtre est appliqué, les déclencheurs 'Événement supprimé' et 'Événement supprimé du calendrier' ne sont pas évalués</b>",
         "match_type_description": "Type de correspondance",
         "match_types": {
           "includes": "Contient",

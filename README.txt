@@ -5,6 +5,7 @@ Setup
 - Open settings (configure app)
     - Paste in the ical link and give it a name
         - Choose if you want to filter which events to synchronize in
+            - FYI: When a filter is applied, "Event deleted" and "Event deleted from calendar" triggers are not evaluated
     - Choose if you want automatic calendar synchronization (defaults to enabled) (if disabled, synchronization must be done by flow card)
     - Choose the interval of the automatic calendar synchronization (defaults to every 15th minute)
     - Change the date/time format or use the default (your choice)

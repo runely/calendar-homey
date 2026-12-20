@@ -105,8 +105,10 @@ export const getEvents = async (
         ? (JSON.parse(oldCalendarsUidsStorage) as CalendarEventUid[])
         : [];
     app.log("getEvents: oldCalendarsUids --", oldCalendarsUids.length);
+
     const calendarsEvents: Calendar[] = [];
     const calendarsMetadata: CalendarMetaData[] = [];
+    const skipDeleteCheckForCalendarNames: string[] = [];
 
     // get ical events
     app.log(`getEvents: Getting ${calendars.length} calendars in timezone '${app.homey.clock.getTimezone()}'`);
@@ -157,6 +159,28 @@ export const getEvents = async (
         app.homey.settings.set(variableMgmt.setting.icalUris, calendars);
       }
 
+      // stored settings are untrusted: validate here so the filter only ever sees known types/properties
+      const includeOnlyPatternResult: IncludeOnlyPatternParseResult = parseIncludeOnlyPattern(
+        calendars[i].includeOnlyPatternType,
+        calendars[i].includeOnlyPatternProperty,
+        calendars[i].includeOnlyPatternText
+      );
+      if (!includeOnlyPatternResult.ok) {
+        app.log(
+          `[WARN] getEvents: Calendar '${name}': ${includeOnlyPatternResult.error}. Include only filter is ignored and all active events will be imported`
+        );
+      }
+      const includeOnlyPattern: IncludeOnlyPattern | null = includeOnlyPatternResult.ok
+        ? includeOnlyPatternResult.value
+        : null;
+      if (includeOnlyPattern !== null) {
+        skipDeleteCheckForCalendarNames.push(name);
+        app.log(
+          `getEvents: Include only pattern is configured for calendar '${name}': Only events where '${includeOnlyPattern.property}' '${includeOnlyPattern.type}' '${includeOnlyPattern.text}' will be imported!`
+        );
+        app.log(`[WARN] getEvents: Calendar '${name}' will NOT be checked for deleted events since include only pattern is configured!`);
+      }
+
       app.log(`getEvents: Getting events (${eventLimit.value} ${eventLimit.type} ahead) for calendar`, name, uri);
       const retrieveCalendarStart: Date = new Date();
 
@@ -196,26 +220,6 @@ export const getEvents = async (
       }
 
       if (data) {
-        // stored settings are untrusted: validate here so the filter only ever sees known types/properties
-        const includeOnlyPatternResult: IncludeOnlyPatternParseResult = parseIncludeOnlyPattern(
-          calendars[i].includeOnlyPatternType,
-          calendars[i].includeOnlyPatternProperty,
-          calendars[i].includeOnlyPatternText
-        );
-        if (!includeOnlyPatternResult.ok) {
-          app.log(
-            `[WARN] getEvents: Calendar '${name}': ${includeOnlyPatternResult.error}. Include only filter is ignored and all active events will be imported`
-          );
-        }
-        const includeOnlyPattern: IncludeOnlyPattern | null = includeOnlyPatternResult.ok
-          ? includeOnlyPatternResult.value
-          : null;
-        if (includeOnlyPattern !== null) {
-          app.log(
-            `getEvents: Include only pattern is configured for calendar '${name}': Only events where '${includeOnlyPattern.property}' '${includeOnlyPattern.type}' '${includeOnlyPattern.text}' will be imported!`
-          );
-        }
-
         // remove failed setting if it exists for calendar
         if (calendars[i].failed) {
           const { failed: _failed, ...calendarWithoutFailed } = calendars[i];
@@ -340,30 +344,6 @@ export const getEvents = async (
       }
     }
 
-    try {
-      if (variableMgmt.calendars && variableMgmt.calendars.length > 0 && calendarsEvents.length > 0) {
-        const deletedCalendarsEvents: Calendar[] = filterDeletedCalendarsEvents({
-          app,
-          oldCalendars: variableMgmt.calendars,
-          newCalendars: calendarsEvents
-        });
-        await triggerDeletedCalendarsEvents(app, variableMgmt, deletedCalendarsEvents);
-      }
-    } catch (error) {
-      app.error("[ERROR] getEvents: Failed to filter/trigger deleted calendars ->", error);
-
-      try {
-        await triggerSynchronizationError({
-          app,
-          variableMgmt,
-          calendar: "Deleted calendars events",
-          error: error as Error | string
-        });
-      } catch (triggerError) {
-        app.error("[ERROR] getEvents: Failed to trigger synchronization error for deleted calendars ->", triggerError);
-      }
-    }
-
     const newCalendarsUids: CalendarEventUid[] = getEventUids(calendarsEvents);
     app.log("getEvents: newCalendarsUids --", newCalendarsUids.length);
     const newlyAddedEvents: CalendarEventExtended[] = getNewEvents({
@@ -416,6 +396,31 @@ export const getEvents = async (
         calendar.events.push(calendarEvent);
       }
     });
+
+    try {
+      if (variableMgmt.calendars && variableMgmt.calendars.length > 0 && calendarsEvents.length > 0) {
+        const deletedCalendarsEvents: Calendar[] = filterDeletedCalendarsEvents({
+          app,
+          oldCalendars: variableMgmt.calendars,
+          newCalendars: calendarsEvents,
+          skipDeleteCheckForCalendarNames
+        });
+        await triggerDeletedCalendarsEvents(app, variableMgmt, deletedCalendarsEvents);
+      }
+    } catch (error) {
+      app.error("[ERROR] getEvents: Failed to filter/trigger deleted calendars ->", error);
+
+      try {
+        await triggerSynchronizationError({
+          app,
+          variableMgmt,
+          calendar: "Deleted calendars events",
+          error: error as Error | string
+        });
+      } catch (triggerError) {
+        app.error("[ERROR] getEvents: Failed to trigger synchronization error for deleted calendars ->", triggerError);
+      }
+    }
 
     // make sure old events are gone
     variableMgmt.calendars = undefined;
