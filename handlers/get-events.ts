@@ -178,7 +178,9 @@ export const getEvents = async (
         app.log(
           `getEvents: Include only pattern is configured for calendar '${name}': Only events where '${includeOnlyPattern.property}' '${includeOnlyPattern.type}' '${includeOnlyPattern.text}' will be imported!`
         );
-        app.log(`[WARN] getEvents: Calendar '${name}' will NOT be checked for deleted events since include only pattern is configured!`);
+        app.log(
+          `[WARN] getEvents: Calendar '${name}' will NOT be checked for deleted events since include only pattern is configured!`
+        );
       }
 
       app.log(`getEvents: Getting events (${eventLimit.value} ${eventLimit.type} ahead) for calendar`, name, uri);

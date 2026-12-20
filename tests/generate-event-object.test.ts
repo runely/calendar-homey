@@ -84,7 +84,7 @@ describe("convertToText", () => {
     // @ts-expect-error - val left out on purpose to check an error that will probably never happen
     const value: ParameterValue | undefined = { params: {} };
 
-    assert.throws(() => convertToText(constructedApp, "SUMMARY", value, "123"))
+    assert.throws(() => convertToText(constructedApp, "SUMMARY", value, "123"));
   });
 
   test("Event where SUMMARY is a ParameterValue object, returns the val value", () => {
