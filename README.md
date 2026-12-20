@@ -256,6 +256,7 @@ Visit [this tutorial](https://community.athom.com/t/trigger-a-flow-using-calenda
   - Moved `include only pattern` checks into **getActiveEvents** to also check against each expanded recurring event.
   - Added tests for `shouldIncludeEvent` alone and through `getActiveEvents`
   - `Event deleted` and `Event deleted from calendar` does not trigger on calendars that have a IncludeOnlyPattern filter applied since we can't know if the event has been deleted or not synced in because of the filter.
+  - Log error and throw if ParameterValue set on SUMMARY/LOCATION/DESCRIPTION/UID ever is an object without the `val` property
 - 3.5.0
   - Updated `@types/homey` to **npm:homey-apps-sdk-v3-types@^1.8.4** since it contained the bugfix reported in https://github.com/athombv/homey-apps-sdk-issues/issues/493
   - Added token `Is ongoing` to triggers `Event added` and `Event added in calendar`

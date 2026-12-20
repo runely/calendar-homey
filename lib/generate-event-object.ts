@@ -80,6 +80,11 @@ export const convertToText = (
     return String(value);
   }
 
+  if (!("val" in value)) {
+    app.error(`[ERROR] getActiveEvents/convertToText - '${prop}' should have params, but are missing val of ParameterValue on '${uid}'! Raw value: '${JSON.stringify(value)}'`);
+    throw new Error(`'${prop}' should have params, but are missing val of ParameterValue on '${uid}'!`)
+  }
+
   app.log(`getActiveEvents/convertToText - '${prop}' has params. Using 'val' of ParameterValue for '${uid}'`);
   return String(value.val);
 };
