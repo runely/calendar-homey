@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
+import type { DateTime } from "luxon";
 
 import nodeIcal, { type CalendarComponent, type CalendarResponse, type DateWithTimeZone, type VEvent } from "node-ical";
 
 import { getActiveEvents } from "../lib/get-active-events.js";
+import { getDateTime } from "../lib/luxon-fns.js";
 import { varMgmt } from "../lib/variable-management";
 import locale from "../locales/en.json";
 
@@ -19,7 +22,73 @@ import { constructedApp } from "./lib/construct-app.js";
 
 type IncludedEventsAndUids = [CalendarEvent[], string[]];
 
-const data: (CalendarComponent | undefined)[] = Object.values(nodeIcal.sync.parseFile("./tests/data/calendar.ics"));
+const getDateTimeTomorrow = (hour: number): string => {
+  const now: DateTime<true> | null = getDateTime(constructedApp, new Date(), undefined, "UTC", false, false);
+  if (!now) {
+    throw new Error("Failed to construct DateTime for tomorrow");
+  }
+
+  return now
+    .plus({ day: 1 })
+    .set({ hour })
+    .set({ minute: 0 })
+    .set({ second: 0 })
+    .set({ millisecond: 0 })
+    .toISO({ format: "basic" })
+    .split(".")[0];
+};
+
+const getDateTimeForNearestSundayInTheFuture = (): string => {
+  const now: DateTime<true> | null = getDateTime(constructedApp, new Date(), undefined, "UTC", false, false);
+  if (!now) {
+    throw new Error("Failed to construct DateTime for nearest Sunday in the future");
+  }
+
+  const daysToAddForNearestSunday: number = 7 - now.weekday;
+  return now
+    .plus({ day: daysToAddForNearestSunday })
+    .set({ hour: 3 })
+    .set({ minute: 0 })
+    .set({ second: 0 })
+    .set({ millisecond: 0 })
+    .toISO({ format: "basic" })
+    .split(".")[0];
+};
+
+const recurrenceEventSummaryForHidden6: string = "Kommer denne med da tro? Eller den opprinnelige?";
+
+const recurrenceEventForHidden6: string = `
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Oslo:${getDateTimeTomorrow(17)}
+DTEND;TZID=Europe/Oslo:${getDateTimeTomorrow(19)}
+DTSTAMP:20210402T080546Z
+UID:hidden6
+RECURRENCE-ID;TZID=Europe/Oslo:${getDateTimeForNearestSundayInTheFuture()}
+CREATED:20210102T233239Z
+DESCRIPTION:
+LAST-MODIFIED:20210318T190636Z
+LOCATION:ThatOne
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:${recurrenceEventSummaryForHidden6}
+TRANSP:OPAQUE
+END:VEVENT
+`;
+
+const getCalendarDataWithRecurrenceEvent = (
+  path: string,
+  recurrenceEvent: string
+): (CalendarComponent | undefined)[] => {
+  const rawData: string = readFileSync(path, "utf8");
+  const rawDataWithRecurrenceEvent: string = rawData.replace("END:VCALENDAR", `${recurrenceEvent}\nEND:VCALENDAR`);
+
+  return Object.values(nodeIcal.sync.parseICS(rawDataWithRecurrenceEvent));
+};
+
+const data: (CalendarComponent | undefined)[] = getCalendarDataWithRecurrenceEvent(
+  "./tests/data/calendar.ics",
+  recurrenceEventForHidden6
+); //Object.values(nodeIcal.sync.parseFile("./tests/data/calendar.ics"));
 const invalidTimezone: CalendarResponse = nodeIcal.sync.parseFile("./tests/data/calendar-invalid-timezone.ics");
 
 const eventLimit: SettingEventLimit = {
@@ -167,7 +236,12 @@ describe('Invalid timezone should have been replaced by "node-ical"', () => {
 
 describe("getActiveEvents returns", async () => {
   await test("all events when no include pattern is given", async () => {
-    const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids();
+    const [events, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids();
+
+    // NOTE: Make sure that an overriden recurrence, which has set a new summary, is synced in with correct summary
+    const recurrenceEvent: CalendarEvent | undefined = events.find(
+      (event: CalendarEvent) => event.summary === recurrenceEventSummaryForHidden6
+    );
 
     assert.equal(uids.length, 28);
     assert.ok(
@@ -181,6 +255,7 @@ describe("getActiveEvents returns", async () => {
           uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
       )
     );
+    assert.notEqual(recurrenceEvent, undefined);
   });
 
   await describe("events where 'includes' pattern", async () => {
@@ -262,7 +337,7 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 23);
+      assert.equal(uids.length, 24);
       assert.ok(
         uids.every(
           (uid: string) =>
@@ -271,6 +346,7 @@ describe("getActiveEvents returns", async () => {
             uid.startsWith("hidden3_") ||
             uid.startsWith("hidden4_") ||
             uid.startsWith("hidden5_") ||
+            uid.startsWith("hidden6_") ||
             uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
         )
       );
@@ -294,7 +370,7 @@ describe("getActiveEvents returns", async () => {
     await test("by location", async () => {
       const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "location", "equals", "ThisOne");
 
-      assert.equal(uids.length, 5);
+      assert.equal(uids.length, 4);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
     });
   });
@@ -348,7 +424,7 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 23);
+      assert.equal(uids.length, 24);
       assert.ok(
         uids.every(
           (uid: string) =>
@@ -357,6 +433,7 @@ describe("getActiveEvents returns", async () => {
             uid.startsWith("hidden3_") ||
             uid.startsWith("hidden4_") ||
             uid.startsWith("hidden5_") ||
+            uid.startsWith("hidden6_") ||
             uid.startsWith("hidden7-noSummary-noDescription-noLocation_")
         )
       );
@@ -395,7 +472,7 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 5);
+      assert.equal(uids.length, 4);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
     });
   });
@@ -423,7 +500,7 @@ describe("getActiveEvents returns", async () => {
     await test("by location", async () => {
       const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "location", "ends-with", "ThisOne");
 
-      assert.equal(uids.length, 5);
+      assert.equal(uids.length, 4);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
     });
   });

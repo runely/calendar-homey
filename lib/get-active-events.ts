@@ -205,28 +205,29 @@ export const getActiveEvents = async (options: GetActiveEventsOptions): Promise<
       continue;
     }
 
-    const fixedEventUids: Set<string> = new Set();
+    const fixedEvents: Set<VEvent> = new Set();
 
     for (const eventInstance of eventInstances) {
-      if (!fixedEventUids.has(eventInstance.event.uid)) {
+      if (!fixedEvents.has(eventInstance.event)) {
         // set properties to be text value IF it's an object
         eventInstance.event.uid = convertToText(app, "uid", eventInstance.event.uid, eventInstance.event.uid);
-        eventInstance.event.summary = convertToText(app, "summary", eventInstance.summary, eventInstance.event.uid);
-        eventInstance.event.location = convertToText(
-          app,
-          "location",
-          eventInstance.event.location,
-          eventInstance.event.uid
-        );
-        eventInstance.event.description = convertToText(
-          app,
-          "description",
-          eventInstance.event.description,
-          eventInstance.event.uid
-        );
+
+        // @ts-expect-error - According to RFC-5545, summary is NOT required. Still node-ical makes it required
+        eventInstance.event.summary =
+          eventInstance.summary === undefined
+            ? undefined
+            : convertToText(app, "summary", eventInstance.summary, eventInstance.event.uid);
+        eventInstance.event.location =
+          eventInstance.event.location === undefined
+            ? undefined
+            : convertToText(app, "location", eventInstance.event.location, eventInstance.event.uid);
+        eventInstance.event.description =
+          eventInstance.event.description === undefined
+            ? undefined
+            : convertToText(app, "description", eventInstance.event.description, eventInstance.event.uid);
 
         // make sure not to convert the same eventInstance.event multiple times
-        fixedEventUids.add(eventInstance.event.uid);
+        fixedEvents.add(eventInstance.event);
       }
 
       eventInstance.summary = eventInstance.event.summary; // ensure eventInstance summary is converted to text as well
