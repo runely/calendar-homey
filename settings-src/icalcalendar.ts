@@ -829,7 +829,6 @@ const saveCalendarItems = (): IcalSettingEntry[] => {
     }
 
     if (
-      includeOnlyPatternResult.ok &&
       includeOnlyPatternResult.value === null &&
       (includeOnlyPatternProperty.trim() !== "" ||
         includeOnlyPatternType.trim() !== "" ||
