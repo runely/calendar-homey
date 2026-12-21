@@ -70,6 +70,7 @@ nav {
 .uri-include-only-pattern-container {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
 }
@@ -77,16 +78,15 @@ nav {
 .include-only-pattern-by-property-container > strong,
 .include-only-pattern-by-type-container > strong,
 .uri-include-only-pattern-container > strong {
-    flex: 0 0 8rem;
-    white-space: nowrap;
+    flex: 0 1 auto;
+    min-width: 8rem;
 }
 
 .include-only-pattern-by-property-container > select,
 .include-only-pattern-by-type-container > select,
 .uri-include-only-pattern-container > input {
-    flex: 1 1 auto;
-    width: auto;
-    min-width: 0;
+    flex: 1 0 calc(50%);
+    min-width: 8rem;
 }
 
 .settings-section {
