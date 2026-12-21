@@ -3,10 +3,10 @@ import { describe, test } from "node:test";
 
 import type { FlowCard } from "homey";
 import { DateTime } from "luxon";
-import type { DateWithTimeZone, VEvent } from "node-ical";
+import type { DateWithTimeZone, ParameterValue, VEvent } from "node-ical";
 
 import { createDateWithTimeZone } from "../lib/create-date-with-timezone.js";
-import { fromEvent, newLocalEvent } from "../lib/generate-event-object.js";
+import { convertToText, fromEvent, newLocalEvent } from "../lib/generate-event-object.js";
 import { getZonedDateTime } from "../lib/luxon-fns";
 
 import type { CalendarEvent, LocalEvent } from "../types/IcalCalendar.type";
@@ -64,6 +64,36 @@ const tzEvent: VEvent = {
   created: createDateWithTimeZone(new Date("2021-11-05T18:00:00.000Z"), undefined),
   "X-MICROSOFT-CDO-BUSYSTATUS": "BUSY"
 };
+
+describe("convertToText", () => {
+  test("Event where SUMMARY is undefined, returns an empty string", () => {
+    const value: ParameterValue | undefined = undefined;
+    const result: string = convertToText(constructedApp, "SUMMARY", value, "");
+
+    assert.strictEqual(result, "");
+  });
+
+  test("Event where SUMMARY is a string, returns the value as string", () => {
+    const value: ParameterValue | undefined = "Test";
+    const result: string = convertToText(constructedApp, "SUMMARY", value, "");
+
+    assert.strictEqual(result, "Test");
+  });
+
+  test("Event where SUMMARY is a ParameterValue object without val, throws an error", () => {
+    // @ts-expect-error - val left out on purpose to check an error that will probably never happen
+    const value: ParameterValue | undefined = { params: {} };
+
+    assert.throws(() => convertToText(constructedApp, "SUMMARY", value, "123"));
+  });
+
+  test("Event where SUMMARY is a ParameterValue object, returns the val value", () => {
+    const value: ParameterValue | undefined = { params: {}, val: "Test234" };
+    const result: string = convertToText(constructedApp, "SUMMARY", value, "");
+
+    assert.strictEqual(result, "Test234");
+  });
+});
 
 describe("fromEvent", () => {
   test("Returns correct object when event is UTC", () => {

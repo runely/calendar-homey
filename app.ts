@@ -1,4 +1,4 @@
-import Homey, { type Widget } from "homey";
+import Homey from "homey";
 import { DateTime } from "luxon";
 
 import { addJob, isValidCron } from "./handlers/cron.js";
@@ -74,7 +74,7 @@ export class IcalCalendar extends Homey.App {
 
       widget.registerSettingAutocompleteListener(
         "calendarToShow",
-        async (query: string, _settings): Promise<Widget.SettingAutocompleteResults> => [
+        async (query: string, _settings): Promise<Homey.FlowCard.ArgumentAutocompleteResults> => [
           { id: "", name: this.homey.__("calendar.all") },
           ...calendarAutocomplete(this, widgetVariableMgmt, query)
         ]

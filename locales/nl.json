@@ -17,7 +17,7 @@
       "name": "Kalender naam",
       "uri": "URI",
       "include_only": {
-        "pattern_description": "Filter afspraken door de geselecteerde eigenschap te vergelijken met de vergelijkingstekst (hoofdlettergevoelig). Laat een veld leeg om alle afspraken op te nemen. Afspraken zonder de geselecteerde eigenschap worden uitgesloten, behalve bij <i>Bevat niet</i> en <i>Is niet gelijk aan</i>, waar ze behouden blijven (een ontbrekende waarde komt nooit overeen met de tekst).",
+        "pattern_description": "Filter afspraken door de geselecteerde eigenschap te vergelijken met de vergelijkingstekst (hoofdlettergevoelig). Laat een veld leeg om alle afspraken op te nemen. Afspraken zonder de geselecteerde eigenschap worden uitgesloten, behalve bij <i>Bevat niet</i> en <i>Is niet gelijk aan</i>, waar ze behouden blijven (een ontbrekende waarde komt nooit overeen met de tekst).<br/><b>Let op: Wanneer een filter is toegepast, worden de triggers 'Evenement verwijderd' en 'Evenement verwijderd uit kalender' niet geëvalueerd</b>",
         "match_type_description": "Vergelijkingstype",
         "match_types": {
           "includes": "Bevat",

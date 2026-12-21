@@ -553,7 +553,12 @@ const newCalendarItem = (
   setTextInputValueByElement(newUriUriElement, newUriUriElement.id, uri || "");
   newIncludeOnlyByPropertyElement.value = includeOnlyPatternProperty || "";
   newIncludeOnlyByTypeElement.value = includeOnlyPatternType || "";
-  newIncludeOnlyTextElement.value = includeOnlyPatternText || "";
+  setTextInputPlaceholderByElement(
+    newIncludeOnlyTextElement,
+    newIncludeOnlyTextElement.id,
+    homey.__("settings.calendars.include_only.match_text_description")
+  );
+  setTextInputValueByElement(newIncludeOnlyTextElement, newIncludeOnlyTextElement.id, includeOnlyPatternText || "");
 
   // append new calendar
   calendars.appendChild(newElement);
@@ -567,6 +572,10 @@ const renderCalendarItems = (
 ): void => {
   setTextInputValueById("uri-name", calendars?.[0]?.name || "");
   setTextInputValueById("uri-uri", calendars?.[0]?.uri || "");
+  setTextInputPlaceholderById(
+    "include-only-pattern-text",
+    homey.__("settings.calendars.include_only.match_text_description")
+  );
   setTextInputValueById("include-only-pattern-text", calendars?.[0]?.includeOnlyPatternText || "");
 
   setupSelect(
@@ -595,13 +604,11 @@ const renderCalendarItems = (
 
     const { name, uri, includeOnlyPatternText, includeOnlyPatternType, includeOnlyPatternProperty } = entry;
     if (!name) {
-      console.error(`Name property for calendar index ${i} is not defined on calendar. Skipping...`);
-      continue;
+      console.error(`Name property for calendar index ${i} is not defined on calendar. This will not be savable...`);
     }
 
     if (!uri) {
-      console.error(`Uri property for calendar index ${i} is not defined on calendar. Skipping...`);
-      continue;
+      console.error(`Uri property for calendar index ${i} is not defined on calendar. This will not be savable...`);
     }
 
     newCalendarItem(
@@ -613,6 +620,17 @@ const renderCalendarItems = (
     );
   }
 };
+
+const setTextInputPlaceholderByElement = (element: HTMLInputElement | null, inputId: string, value: string): void => {
+  if (!element) {
+    throw new Error(`${inputId} not found`);
+  }
+
+  element.placeholder = value;
+};
+
+const setTextInputPlaceholderById = (inputId: string, value: string): void =>
+  setTextInputPlaceholderByElement(document.getElementById(inputId) as HTMLInputElement | null, inputId, value);
 
 const setTextInputValueByElement = (element: HTMLInputElement | null, inputId: string, value: string): void => {
   if (!element) {
@@ -754,68 +772,95 @@ const saveCalendarItems = (): IcalSettingEntry[] => {
   const calendars: Element[] = unfuckHtmlFuck(calendarsDivElement.children);
   const calendarNames: string[] = [];
 
-  let calendarIndex: number = 1;
-  return calendars
-    .filter(
-      (calendar: Element) =>
-        calendar.localName === "fieldset" &&
-        ((calendar.children[3] as HTMLInputElement).value !== "" ||
-          (calendar.children[8] as HTMLInputElement).value !== "")
-    )
-    .map((calendar: Element) => {
-      const name: string = (calendar.children[3] as HTMLInputElement).value;
-      let uri: string = (calendar.children[8] as HTMLInputElement).value;
-      const includeOnlyPatternProperty: string =
-        (calendar.children[13]?.children[0]?.children[1] as HTMLSelectElement | undefined)?.value || "";
-      const includeOnlyPatternType: string =
-        (calendar.children[13]?.children[1]?.children[1] as HTMLSelectElement | undefined)?.value || "";
-      const includeOnlyPatternText: string =
-        (calendar.children[13]?.children[2]?.children[1] as HTMLInputElement | undefined)?.value || "";
+  const calendarEntries: IcalSettingEntry[] = [];
 
-      // Replace webcal:// urls (from iCloud) with https://
-      // WARNING: Apple iCal URLs are case-sensitive!!!!!!!!! DO NOT LOWER CASE!!!!!!!!
-      uri = uri.replace("webcal://", "https://");
+  for (let i: number = 0; i < calendars.length; i++) {
+    const calendar: Element | undefined = calendars[i];
+    if (calendar?.localName !== "fieldset") {
+      continue;
+    }
 
-      // control that uri starts with 'http://' || 'https://'
-      if (uri.indexOf("http://") === -1 && uri.indexOf("https://") === -1) {
-        homey.alert(`Uri for calendar '${name}' is invalid`);
-        throw `Uri for calendar '${name}' is invalid`;
-      }
+    const calendarEntryIndex: number = i + 1;
+    const name: string = (calendar.children[3] as HTMLInputElement).value;
+    if (name.trim() === "") {
+      homey.alert(`Name on calendar entry '${calendarEntryIndex}' is invalid`);
+      throw `Name on calendar entry '${calendarEntryIndex}' is invalid`;
+    }
 
-      // calendar name must be unique to not mess up flow tokens
-      if (calendarNames.includes(name)) {
-        homey.alert(`Calendar entry ${calendarIndex} (${name}) is invalid. Unique names are required!`);
-        throw `Calendar entry ${calendarIndex} (${name}) is invalid. Unique names are required!`;
-      }
+    // calendar name must be unique to not mess up flow tokens
+    if (calendarNames.includes(name)) {
+      homey.alert(`Calendar entry ${calendarEntryIndex} (${name}) is invalid. Unique names are required!`);
+      throw `Calendar entry ${calendarEntryIndex} (${name}) is invalid. Unique names are required!`;
+    }
 
-      const includeOnlyPatternResult: IncludeOnlyPatternParseResult = parseIncludeOnlyPattern(
-        includeOnlyPatternType,
-        includeOnlyPatternProperty,
-        includeOnlyPatternText
+    let uri: string = (calendar.children[8] as HTMLInputElement).value;
+    if (uri.trim() === "") {
+      homey.alert(`Uri for calendar entry '${name}' at index '${calendarEntryIndex}' is invalid`);
+      throw `Uri for calendar entry '${name}' at index '${calendarEntryIndex}' is invalid`;
+    }
+
+    // Replace webcal:// urls (from iCloud) with https://
+    // WARNING: Apple iCal URLs are case-sensitive!!!!!!!!! DO NOT LOWER CASE!!!!!!!!
+    uri = uri.replace("webcal://", "https://");
+
+    // control that uri starts with 'http://' || 'https://'
+    if (uri.indexOf("http://") === -1 && uri.indexOf("https://") === -1) {
+      homey.alert(`Uri for calendar entry '${name}' at index '${calendarEntryIndex}' is invalid`);
+      throw `Uri for calendar entry '${name}' at index '${calendarEntryIndex}' is invalid`;
+    }
+
+    const includeOnlyPatternProperty: string =
+      (calendar.children[13]?.children[0]?.children[1] as HTMLSelectElement | undefined)?.value || "";
+    const includeOnlyPatternType: string =
+      (calendar.children[13]?.children[1]?.children[1] as HTMLSelectElement | undefined)?.value || "";
+    const includeOnlyPatternText: string =
+      (calendar.children[13]?.children[2]?.children[1] as HTMLInputElement | undefined)?.value || "";
+
+    const includeOnlyPatternResult: IncludeOnlyPatternParseResult = parseIncludeOnlyPattern(
+      includeOnlyPatternType,
+      includeOnlyPatternProperty,
+      includeOnlyPatternText
+    );
+    if (!includeOnlyPatternResult.ok) {
+      homey.alert(
+        `Calendar entry at index ${calendarEntryIndex} (${name}) is invalid. ${includeOnlyPatternResult.error}`
       );
-      if (!includeOnlyPatternResult.ok) {
-        homey.alert(`Calendar entry ${calendarIndex} (${name}) is invalid. ${includeOnlyPatternResult.error}`);
-        throw `Calendar entry ${calendarIndex} (${name}) is invalid. ${includeOnlyPatternResult.error}`;
-      }
+      throw `Calendar entry at index ${calendarEntryIndex} (${name}) is invalid. ${includeOnlyPatternResult.error}`;
+    }
 
-      calendarNames.push(name);
-      calendarIndex++;
+    if (
+      includeOnlyPatternResult.value === null &&
+      (includeOnlyPatternProperty.trim() !== "" ||
+        includeOnlyPatternType.trim() !== "" ||
+        includeOnlyPatternText !== "")
+    ) {
+      homey.alert(
+        `Filter on calendar entry '${name}' at index '${calendarEntryIndex}' is invalid. Please fix it before a new save!`
+      );
+      throw `Filter on calendar entry '${name}' at index '${calendarEntryIndex}' is invalid. Please fix it before a new save!`;
+    }
 
-      if (includeOnlyPatternResult.value !== null) {
-        return {
-          name,
-          uri,
-          includeOnlyPatternType: includeOnlyPatternResult.value.type,
-          includeOnlyPatternProperty: includeOnlyPatternResult.value.property,
-          includeOnlyPatternText: includeOnlyPatternResult.value.text
-        };
-      }
+    calendarNames.push(name);
 
-      return {
+    if (includeOnlyPatternResult.value !== null) {
+      calendarEntries.push({
         name,
-        uri
-      };
+        uri,
+        includeOnlyPatternType: includeOnlyPatternResult.value.type,
+        includeOnlyPatternProperty: includeOnlyPatternResult.value.property,
+        includeOnlyPatternText: includeOnlyPatternResult.value.text
+      });
+
+      continue;
+    }
+
+    calendarEntries.push({
+      name,
+      uri
     });
+  }
+
+  return calendarEntries;
 };
 
 const saveSyncInterval = (): SyncInterval => {

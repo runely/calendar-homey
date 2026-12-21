@@ -28,6 +28,8 @@ type CalendarWidgetEvent = {
   color?: string;
 };
 
+const DEFAULT_DAYS_AHEAD: number = 3; // NOTE: Follows the 'value' setting on daysAhead in widget.compose.json
+const MAX_DAYS_AHEAD: number = 60; // NOTE: Follows the 'max' setting on daysAhead in widget.compose.json
 const MS_PER_DAY: number = 24 * 60 * 60 * 1000;
 
 export default {
@@ -42,9 +44,9 @@ export default {
       calendars = calendars.filter((calendar: Calendar) => calendar.name === calendarToShow);
     }
 
-    const colors = app.getCalendarColors();
+    const colors: Record<string, string> = app.getCalendarColors();
 
-    const daysAhead: number = Math.max(1, Math.min(60, Number(query.daysAhead) || 7));
+    const daysAhead: number = Math.max(1, Math.min(MAX_DAYS_AHEAD, Number(query.daysAhead) || DEFAULT_DAYS_AHEAD));
     const showCalendarName: boolean = query.showCalendarName !== "false";
     const showLocation: boolean = query.showLocation === "true";
 

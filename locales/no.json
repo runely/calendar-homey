@@ -17,7 +17,7 @@
       "name": "Kalendernavn",
       "uri": "URI",
       "include_only": {
-        "pattern_description": "Filtrerer avtaler ved å sammenligne valgt felt med trefftekst (skiller mellom store og små bokstaver). Står noen av valgene tomme, tas alle avtaler med. Avtaler som mangler valgt felt utelates, unntatt ved <i>Inneholder ikke</i> og <i>Er ikke lik</i>, der de tas med (et manglende felt treffer aldri teksten).",
+        "pattern_description": "Filtrerer avtaler ved å sammenligne valgt felt med trefftekst (skiller mellom store og små bokstaver). Står noen av valgene tomme, tas alle avtaler med. Avtaler som mangler valgt felt utelates, unntatt ved <i>Inneholder ikke</i> og <i>Er ikke lik</i>, der de tas med (et manglende felt treffer aldri teksten).<br/><b>Merk: Når et filter er brukt, blir utløserne 'Avtale slettet' og 'Avtale slettet fra kalender' ikke evaluert</b>",
         "match_type_description": "Trefftype",
         "match_types": {
           "includes": "Inneholder",

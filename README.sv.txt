@@ -5,6 +5,7 @@ Uppsättning
 - Öppna inställningar (konfigurera app)
     - Klistra in ical-länken och ge den ett namn
         - Välj om du vill filtrera vilka händelser som ska synkroniseras.
+            - Obs: När ett filter används utvärderas inte utlösarna "Evenemang borttaget" och "Evenemang borttaget från kalendern"
     - Välj om du vill ha automatisk kalendersynkronisering (standardinställning är aktiverad) (om inaktiverad måste synkronisering göras via flödeskort)
     - Välj intervallet för automatisk kalendersynkronisering (standardinställning är var 15:e minut)
     - Ändra datum/tidsformat eller använd standardvärdena (ditt val)

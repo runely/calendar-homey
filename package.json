@@ -1,6 +1,6 @@
 {
   "name": "no.runely.calendar",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -9,16 +9,16 @@
   },
   "license": "GPL-3.0-or-later",
   "devDependencies": {
-    "@biomejs/biome": "2.6.7",
+    "@biomejs/biome": "2.6.11",
     "@tsconfig/node24": "^24.0.6",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
     "@types/humanize-duration": "^3.27.4",
     "@types/lodash.clonedeep": "^4.5.9",
     "@types/luxon": "^3.7.6",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "lodash.clonedeep": "^4.5.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "croner": "^11.0.1",

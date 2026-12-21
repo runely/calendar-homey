@@ -33,10 +33,14 @@ const isDeleted = (
 };
 
 export const filterDeletedCalendarsEvents = (options: FilterDeletedCalendarsEventsOptions): Calendar[] => {
-  const { app, oldCalendars, newCalendars } = options;
+  const { app, oldCalendars, newCalendars, skipDeleteCheckForCalendarNames } = options;
   const deletedCalendarEvents: Calendar[] = [];
 
   oldCalendars.forEach((oldCalendar: Calendar) => {
+    if (skipDeleteCheckForCalendarNames.includes(oldCalendar.name)) {
+      return;
+    }
+
     oldCalendar.events.forEach((oldEvent: CalendarEvent) => {
       if (!isDeleted(app, oldCalendar, oldEvent, newCalendars)) {
         return;

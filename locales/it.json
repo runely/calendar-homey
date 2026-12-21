@@ -17,7 +17,7 @@
       "name": "Nome del calendario",
       "uri": "URI",
       "include_only": {
-        "pattern_description": "Filtra gli eventi confrontando la proprietà selezionata con il testo di corrispondenza (distingue tra maiuscole e minuscole). Lascia vuoto un campo per includere tutti gli eventi. Gli eventi privi della proprietà selezionata vengono esclusi, tranne con <i>Non contiene</i> e <i>Non è uguale a</i>, dove vengono mantenuti (un valore mancante non corrisponde mai al testo).",
+        "pattern_description": "Filtra gli eventi confrontando la proprietà selezionata con il testo di corrispondenza (distingue tra maiuscole e minuscole). Lascia vuoto un campo per includere tutti gli eventi. Gli eventi privi della proprietà selezionata vengono esclusi, tranne con <i>Non contiene</i> e <i>Non è uguale a</i>, dove vengono mantenuti (un valore mancante non corrisponde mai al testo).<br/><b>Nota: Quando viene applicato un filtro, i trigger 'Evento eliminato' e 'Evento eliminato dal calendario' non vengono valutati</b>",
         "match_type_description": "Tipo di corrispondenza",
         "match_types": {
           "includes": "Contiene",

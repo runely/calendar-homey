@@ -5,6 +5,7 @@ Instellingen
 - Open settings (app configuratie)
     - En plak de ical link en geef het een naam
         - Kies of je wilt filteren welke afspraken worden gesynchroniseerd.
+            - Let op: Wanneer een filter is toegepast, worden de triggers "Evenement verwijderd" en "Evenement verwijderd uit kalender" niet geëvalueerd
     - Kies of je automatische kalendersynchronisatie wilt inschakelen (standaard ingesteld op ingeschakeld) (indien uitgeschakeld, moet synchronisatie worden uitgevoerd via een flowkaart)
     - Kies het interval van de automatische kalendersynchronisatie (standaard ingesteld op elke 15e minuut)
     - Wijzig de datum- / tijdnotatie of gebruik de standaardinstelling (uw keuze)

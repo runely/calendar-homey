@@ -17,7 +17,7 @@
       "name": "Kalenderbezeichnung",
       "uri": "URI",
       "include_only": {
-        "pattern_description": "Filtert Termine durch Abgleich der ausgewählten Eigenschaft mit dem Vergleichstext (Groß-/Kleinschreibung wird beachtet). Lassen Sie ein Feld leer, um alle Termine einzuschließen. Termine ohne die ausgewählte Eigenschaft werden ausgeschlossen, außer bei <i>Enthält nicht</i> und <i>Ist nicht gleich</i>, wo sie erhalten bleiben (ein fehlender Wert stimmt nie mit dem Text überein).",
+        "pattern_description": "Filtert Termine durch Abgleich der ausgewählten Eigenschaft mit dem Vergleichstext (Groß-/Kleinschreibung wird beachtet). Lassen Sie ein Feld leer, um alle Termine einzuschließen. Termine ohne die ausgewählte Eigenschaft werden ausgeschlossen, außer bei <i>Enthält nicht</i> und <i>Ist nicht gleich</i>, wo sie erhalten bleiben (ein fehlender Wert stimmt nie mit dem Text überein).<br/><b>Hinweis: Wenn ein Filter angewendet wird, werden die Auslöser 'Ereignis gelöscht' und 'Ereignis aus Kalender gelöscht' nicht ausgewertet</b>",
         "match_type_description": "Vergleichsart",
         "match_types": {
           "includes": "Enthält",

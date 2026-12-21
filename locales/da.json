@@ -17,7 +17,7 @@
       "name": "Kalendernavn",
       "uri": "URI",
       "include_only": {
-        "pattern_description": "Filtrér begivenheder ved at sammenligne den valgte egenskab med matchteksten (der skelnes mellem store og små bogstaver). Lad et felt stå tomt for at medtage alle begivenheder. Begivenheder uden den valgte egenskab udelades, undtagen ved <i>Indeholder ikke</i> og <i>Er ikke lig med</i>, hvor de bevares (en manglende værdi matcher aldrig teksten).",
+        "pattern_description": "Filtrér begivenheder ved at sammenligne den valgte egenskab med matchteksten (der skelnes mellem store og små bogstaver). Lad et felt stå tomt for at medtage alle begivenheder. Begivenheder uden den valgte egenskab udelades, undtagen ved <i>Indeholder ikke</i> og <i>Er ikke lig med</i>, hvor de bevares (en manglende værdi matcher aldrig teksten).<br/><b>Bemærk: Når et filter er anvendt, evalueres udløserne 'Begivenhed slettet' og 'Begivenhed slettet fra kalender' ikke</b>",
         "match_type_description": "Matchtype",
         "match_types": {
           "includes": "Indeholder",
