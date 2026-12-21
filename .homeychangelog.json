@@ -487,5 +487,8 @@
   },
   "3.5.0": {
     "en": "Added 'Is ongoing' to triggers 'Event added' and 'Event added in calendar'. Added 'Start date' and 'Start time' to trigger 'Event starts in'. Added 'End date' and 'End time' to trigger 'Event ends in'. Added triggers 'Event deleted' and 'Event deleted from calendar'. Added possibility to only import events where a selected property matches a certain word or phrase."
+  },
+  "3.5.1": {
+    "en": "Added 'Is ongoing' to triggers 'Event added' and 'Event added in calendar'. Added 'Start date' and 'Start time' to trigger 'Event starts in'. Added 'End date' and 'End time' to trigger 'Event ends in'. Added triggers 'Event deleted' and 'Event deleted from calendar'. Added possibility to only import events where a selected property matches a certain word or phrase. Bugfixes for import event filter. Fixed a bug where whole day events did not honor daysAhead widget setting. Overall code improvement."
   }
 }
