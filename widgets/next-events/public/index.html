@@ -314,6 +314,7 @@
 
     function expandToOccurrences(events) {
       const todayStart = startOfDay(new Date());
+      const maxEnd = new Date(todayStart.getTime() + daysAhead * 24 * 60 * 60 * 1000)
       const occurrences = [];
 
       for (const event of events) {
@@ -324,6 +325,10 @@
         for (let i = 0; i < span; i++) {
           const day = new Date(startDay.getTime() + i * 24 * 60 * 60 * 1000);
           if (day < todayStart) {
+            continue;
+          }
+
+          if (day > maxEnd) {
             continue;
           }
 
@@ -535,7 +540,7 @@
     async function onHomeyReady(_Homey) {
       Homey = _Homey;
       settings = Homey.getSettings() || {};
-      daysAhead = settings.daysAhead != null ? settings.daysAhead : 7;
+      daysAhead = settings.daysAhead != null ? settings.daysAhead : 3;
       showCalendarName = settings.showCalendarName !== false;
       showLocation = settings.showLocation === true;
       shouldUseFixedHeight = settings.shouldUseFixedHeight === true;

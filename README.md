@@ -259,6 +259,7 @@ Visit [this tutorial](https://community.athom.com/t/trigger-a-flow-using-calenda
   - Log error and throw if ParameterValue set on SUMMARY/LOCATION/DESCRIPTION/UID ever is an object without the `val` property
   - Make sure an overriden recurrence gets the summary from overridden event
   - Make sure an invalid calendar entry in the settings can't be saved
+  - Bugfix: Whole day event over multiple days doesn't honor the `Days ahead` widget setting: Fixes: [Issue #755](https://github.com/runely/calendar-homey/issues/755)
 - 3.5.0
   - Updated `@types/homey` to **npm:homey-apps-sdk-v3-types@^1.8.4** since it contained the bugfix reported in https://github.com/athombv/homey-apps-sdk-issues/issues/493
   - Added token `Is ongoing` to triggers `Event added` and `Event added in calendar`
