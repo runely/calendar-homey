@@ -553,7 +553,12 @@ const newCalendarItem = (
   setTextInputValueByElement(newUriUriElement, newUriUriElement.id, uri || "");
   newIncludeOnlyByPropertyElement.value = includeOnlyPatternProperty || "";
   newIncludeOnlyByTypeElement.value = includeOnlyPatternType || "";
-  newIncludeOnlyTextElement.value = includeOnlyPatternText || "";
+  setTextInputPlaceholderByElement(
+    newIncludeOnlyTextElement,
+    newIncludeOnlyTextElement.id,
+    homey.__("settings.calendars.include_only.match_text_description")
+  );
+  setTextInputValueByElement(newIncludeOnlyTextElement, newIncludeOnlyTextElement.id, includeOnlyPatternText || "");
 
   // append new calendar
   calendars.appendChild(newElement);
@@ -567,6 +572,10 @@ const renderCalendarItems = (
 ): void => {
   setTextInputValueById("uri-name", calendars?.[0]?.name || "");
   setTextInputValueById("uri-uri", calendars?.[0]?.uri || "");
+  setTextInputPlaceholderById(
+    "include-only-pattern-text",
+    homey.__("settings.calendars.include_only.match_text_description")
+  );
   setTextInputValueById("include-only-pattern-text", calendars?.[0]?.includeOnlyPatternText || "");
 
   setupSelect(
@@ -613,6 +622,17 @@ const renderCalendarItems = (
     );
   }
 };
+
+const setTextInputPlaceholderByElement = (element: HTMLInputElement | null, inputId: string, value: string): void => {
+  if (!element) {
+    throw new Error(`${inputId} not found`);
+  }
+
+  element.placeholder = value;
+};
+
+const setTextInputPlaceholderById = (inputId: string, value: string): void =>
+  setTextInputPlaceholderByElement(document.getElementById(inputId) as HTMLInputElement | null, inputId, value);
 
 const setTextInputValueByElement = (element: HTMLInputElement | null, inputId: string, value: string): void => {
   if (!element) {
