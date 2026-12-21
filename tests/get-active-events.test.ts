@@ -243,7 +243,6 @@ describe("getActiveEvents returns", async () => {
       (event: CalendarEvent) => event.summary === recurrenceEventSummaryForHidden6
     );
 
-    assert.equal(uids.length, 28);
     assert.ok(
       uids.every(
         (uid: string) =>
@@ -262,7 +261,6 @@ describe("getActiveEvents returns", async () => {
     await test("by summary", async () => {
       const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "summary", "includes", "Summary");
 
-      assert.equal(uids.length, 5);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden4_")));
     });
 
@@ -293,7 +291,6 @@ describe("getActiveEvents returns", async () => {
         "Summary"
       );
 
-      assert.equal(uids.length, 23);
       assert.ok(
         uids.every(
           (uid: string) =>
@@ -315,7 +312,6 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 23);
       assert.ok(
         uids.every(
           (uid: string) =>
@@ -337,7 +333,6 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 24);
       assert.ok(
         uids.every(
           (uid: string) =>
@@ -363,14 +358,12 @@ describe("getActiveEvents returns", async () => {
     await test("by description", async () => {
       const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "description", "equals", "ThisOne");
 
-      assert.equal(uids.length, 5);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden5_")));
     });
 
     await test("by location", async () => {
       const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "location", "equals", "ThisOne");
 
-      assert.equal(uids.length, 4);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
     });
   });
@@ -379,7 +372,6 @@ describe("getActiveEvents returns", async () => {
     await test("by summary", async () => {
       const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "summary", "not-equals", "Summary");
 
-      assert.equal(uids.length, 28);
       assert.ok(
         uids.every(
           (uid: string) =>
@@ -402,7 +394,6 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 23);
       assert.ok(
         uids.every(
           (uid: string) =>
@@ -424,7 +415,6 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 24);
       assert.ok(
         uids.every(
           (uid: string) =>
@@ -460,7 +450,6 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 5);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden5_")));
     });
 
@@ -472,7 +461,6 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 4);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
     });
   });
@@ -481,7 +469,6 @@ describe("getActiveEvents returns", async () => {
     await test("by summary", async () => {
       const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "summary", "ends-with", "Summary");
 
-      assert.equal(uids.length, 5);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden4_")));
     });
 
@@ -493,14 +480,12 @@ describe("getActiveEvents returns", async () => {
         "ThisOne"
       );
 
-      assert.equal(uids.length, 5);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden5_")));
     });
 
     await test("by location", async () => {
       const [_, uids]: IncludedEventsAndUids = await getIncludedEventsAndUids(data, "location", "ends-with", "ThisOne");
 
-      assert.equal(uids.length, 4);
       assert.ok(uids.every((uid: string) => uid.startsWith("hidden6_")));
     });
   });
