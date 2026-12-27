@@ -304,6 +304,26 @@
       }
     },
     {
+      "name": "event_start_time",
+      "type": "string",
+      "title": {
+        "en": "Start time",
+        "no": "Starttidspunkt",
+        "nl": "Starttijd",
+        "de": "Startzeit",
+        "sv": "Starttid",
+        "fr": "Heure de début",
+        "it": "Orario di inizio",
+        "es": "Hora de inicio",
+        "da": "Starttid",
+        "pl": "Godzina rozpoczęcia",
+        "ko": "시작 시간"
+      },
+      "example": {
+        "en": "08:15"
+      }
+    },
+    {
       "name": "event_weekday_readable",
       "type": "string",
       "title": {

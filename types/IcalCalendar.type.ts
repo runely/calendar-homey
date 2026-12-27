@@ -183,11 +183,11 @@ export type TriggerFlowTokens = {
   event_status: string;
   event_meeting_url: string;
   event_start_date: string;
+  event_start_time: string;
   event_weekday_readable: string;
   event_month_readable: string;
   event_date_of_month: number;
 
-  event_start_time?: string;
   event_end_date?: string;
   event_end_time?: string;
   event_ongoing?: boolean;
