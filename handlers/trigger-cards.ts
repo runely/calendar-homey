@@ -288,6 +288,13 @@ export const triggerEvents = async (
     return;
   }
 
+  if (!variableMgmt.dateTimeFormat) {
+    app.error(
+      "[ERROR] triggerEvents: dateTimeFormat is not set in variableMgmt. Aborting triggering added event."
+    );
+    return;
+  }
+
   const events: TriggerEvent[] = event ? [event] : getEventsToTrigger(app, variableMgmt.calendars, timezone);
 
   for await (const eventTrigger of events) {
@@ -306,21 +313,14 @@ export const triggerEvents = async (
         event_fullday_event: event.fullDayEvent,
         event_status: getTokenValue(event.freeBusy),
         event_meeting_url: getTokenValue(event.meetingUrl),
+        event_start_date: event.start.toFormat(variableMgmt.dateTimeFormat.long),
         event_weekday_readable: capitalize(event.start.toFormat("cccc")),
         event_month_readable: capitalize(event.start.toFormat("MMMM")),
         event_date_of_month: event.start.day
       };
 
       if (["event_added", "event_added_calendar", "event_starts_in", "event_stops_in"].includes(triggerId)) {
-        if (!variableMgmt.dateTimeFormat) {
-          app.error(
-            "[ERROR] triggerEvents: dateTimeFormat is not set in variableMgmt. Aborting triggering added event."
-          );
-          return;
-        }
-
         if (["event_added", "event_added_calendar", "event_starts_in"].includes(triggerId)) {
-          tokens.event_start_date = event.start.toFormat(variableMgmt.dateTimeFormat.long);
           tokens.event_start_time = event.start.toFormat(variableMgmt.dateTimeFormat.time);
         }
 

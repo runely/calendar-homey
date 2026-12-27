@@ -254,6 +254,7 @@ Visit [this tutorial](https://community.athom.com/t/trigger-a-flow-using-calenda
 
 - 3.5.2
   - Added `Week day`, `Month` and `Date` to all event triggers
+  - Added `Start date` to all event triggers
 - 3.5.1
   - Moved `include only pattern` checks into **getActiveEvents** to also check against each expanded recurring event.
   - Added tests for `shouldIncludeEvent` alone and through `getActiveEvents`
