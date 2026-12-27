@@ -272,6 +272,86 @@
       "example": {
         "en": "https://meeting.url"
       }
+    },
+    {
+      "name": "event_weekday_readable",
+      "type": "string",
+      "title": {
+        "en": "Week day",
+        "no": "Ukedag",
+        "nl": "Weekdag",
+        "de": "Wochentag",
+        "sv": "Veckodag",
+        "fr": "Jour de la semaine",
+        "it": "Giorno della settimana",
+        "es": "Día de la semana",
+        "da": "Ugedag",
+        "pl": "Dzień tygodnia",
+        "ko": "요일"
+      },
+      "example": {
+        "en": "Monday",
+        "no": "Mandag",
+        "nl": "Maandag",
+        "de": "Montag",
+        "sv": "Måndag",
+        "fr": "Lundi",
+        "it": "Lunedì",
+        "es": "Lunes",
+        "da": "Mandag",
+        "pl": "Poniedziałek",
+        "ko": "월요일"
+      }
+    },
+    {
+      "name": "event_month_readable",
+      "type": "string",
+      "title": {
+        "en": "Month",
+        "no": "Måned",
+        "nl": "Maand",
+        "de": "Monat",
+        "sv": "Månad",
+        "fr": "Mois",
+        "it": "Mese",
+        "es": "Mes",
+        "da": "Måned",
+        "pl": "Miesiąc",
+        "ko": "월"
+      },
+      "example": {
+        "en": "January",
+        "no": "Januar",
+        "nl": "Januari",
+        "de": "Januar",
+        "sv": "Januari",
+        "fr": "Janvier",
+        "it": "Gennaio",
+        "es": "Enero",
+        "da": "Januar",
+        "pl": "Styczeń",
+        "ko": "1월"
+      }
+    },
+    {
+      "name": "event_date_of_month",
+      "type": "number",
+      "title": {
+        "en": "Date",
+        "no": "Dagsnummer",
+        "nl": "Dag nummer",
+        "de": "Tagesnummer",
+        "sv": "Dagnummer",
+        "fr": "Date",
+        "it": "Data",
+        "es": "Fecha",
+        "da": "Dato",
+        "pl": "Data",
+        "ko": "날짜"
+      },
+      "example": {
+        "en": "30"
+      }
     }
   ]
 }
