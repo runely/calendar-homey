@@ -305,6 +305,36 @@
       }
     },
     {
+      "name": "event_end_date",
+      "type": "string",
+      "title": {
+        "en": "End date",
+        "no": "Sluttdato",
+        "nl": "Einddatum",
+        "de": "Enddatum",
+        "sv": "Slutdatum",
+        "fr": "Date de fin",
+        "it": "Data di fine",
+        "es": "Fecha de finalización",
+        "da": "Slutdato",
+        "pl": "Data zakończenia",
+        "ko": "종료 날짜"
+      },
+      "example": {
+        "en": "01/22/22",
+        "no": "22.01.22",
+        "nl": "22-01-22",
+        "de": "22-01-22",
+        "sv": "22-01-22",
+        "fr": "22/01/22",
+        "it": "22/01/22",
+        "es": "22/01/22",
+        "da": "22-01-22",
+        "pl": "22.01.22",
+        "ko": "22/01/22"
+      }
+    },
+    {
       "name": "event_weekday_readable",
       "type": "string",
       "title": {
