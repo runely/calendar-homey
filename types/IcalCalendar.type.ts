@@ -186,11 +186,10 @@ export type TriggerFlowTokens = {
   event_start_time: string;
   event_end_date: string;
   event_end_time: string;
+  event_ongoing: boolean;
   event_weekday_readable: string;
   event_month_readable: string;
   event_date_of_month: number;
-
-  event_ongoing?: boolean;
 };
 
 export type TriggerState = {
