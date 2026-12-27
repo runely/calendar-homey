@@ -289,9 +289,7 @@ export const triggerEvents = async (
   }
 
   if (!variableMgmt.dateTimeFormat) {
-    app.error(
-      "[ERROR] triggerEvents: dateTimeFormat is not set in variableMgmt. Aborting triggering added event."
-    );
+    app.error("[ERROR] triggerEvents: dateTimeFormat is not set in variableMgmt. Aborting triggering added event.");
     return;
   }
 
@@ -317,12 +315,7 @@ export const triggerEvents = async (
         event_start_time: event.start.toFormat(variableMgmt.dateTimeFormat.time),
         event_end_date: event.end.toFormat(variableMgmt.dateTimeFormat.long),
         event_end_time: event.end.toFormat(variableMgmt.dateTimeFormat.time),
-        event_ongoing: isEventOngoing(
-          app,
-          app.homey.clock.getTimezone(),
-          [event],
-          triggerId as ConditionCaller
-        ),
+        event_ongoing: isEventOngoing(app, app.homey.clock.getTimezone(), [event], triggerId as ConditionCaller),
         event_weekday_readable: capitalize(event.start.toFormat("cccc")),
         event_month_readable: capitalize(event.start.toFormat("MMMM")),
         event_date_of_month: event.start.day
