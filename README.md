@@ -3,7 +3,11 @@
 
 # IcalCalendar
 
-The IcalCalendar gives Homey flow cards to trigger on your calendar events
+Let your calendar run your home. IcalCalendar connects Homey to the calendars you already use, such as Google Calendar, Outlook and Apple iCloud, and turns your appointments into the starting point for your Flows. Warm up the house before guests arrive, dim the lights when movie night begins, get a reminder half an hour before you need to leave, or have Homey tell you the evening before that it's time to take out the bins. If it's in your calendar, Homey can act on it.
+
+Add as many calendars as you like, for family, work, school or holidays, and let Homey keep them up to date automatically. Your Flows can react when events start, end or change, or when something new is added, and they can check what's happening now or coming up soon. You can even create events that live only on your Homey, without touching your real calendar.
+
+Want to see your plans at a glance? Put the "Upcoming events" widget on your Homey dashboard and always know what's next. Give each calendar its own color, choose how many days ahead to look, and show everything together or just a single calendar. Set it up once, and let your home follow your schedule.
 
 ## Test tool
 
@@ -22,7 +26,7 @@ A separate [test tool is created](https://github.com/runely/calendar-homey-test)
     - Choose the timeframe for how many events to sync in to the app
   - Choose whether you want **next event tags** per calendar. Default is off
 
-### Find Exchange Online ical link
+### Find Exchange Online iCal link
 
 1. Go to https://outlook.office.com/mail/inbox
 2. Click settings → Show all outlook setting
@@ -30,7 +34,7 @@ A separate [test tool is created](https://github.com/runely/calendar-homey-test)
 4. Publish a calendar, click the ics link and choose copy
 5. Paste the ical link in settings of Homey app
 
-### Find Gmail ical url
+### Find Gmail iCal url
 
 1. Go to https://calendar.google.com/
 2. Click the three dots next to the calendar you want to share → Click Settings and sharing
@@ -170,6 +174,11 @@ These calendar providers do not use (or at least not for all events) the `CREATE
 - Start time
 - End date
 - End time
+- Full day event
+- Week day
+- Month
+- Date
+- Is ongoing
 - Calendar error *(only `Synchronization error occurred`)*
 - UID *(only `Synchronization error occurred`)*
 
@@ -223,8 +232,11 @@ Open the Homey app, go to the Dashboard, enter edit mode, tap `+`, and pick **Ic
 
 - **Days ahead** *(default `3`, min `1`, max `60`)* — how many days into the future to include events from.
 - **Show calendar name** *(default `on`)* — shows the source calendar name below each event.
+- **Show calendar header** *(default `on`)* — shows the calendar header at the top of the widget.
+- **Show calendar footer** *(default `on`)* — shows the calendar footer at the bottom of the widget.
 - **Show location** *(default `off`)* — shows the event location below each event. When shown together with the calendar name, the two are separated by a hyphen.
 - **Max height (px)** *(default `400`, min `150`, max `5000`)* — caps how tall the widget can grow. The widget grows to fit the number of events, up to this height. Events beyond this height are hidden (there is no in-widget scroll — see the note below).
+- **Use fixed height** *(default `off`)* - When set to `on`, you can lock the height to a set size. When set to `off` you can have it dynamically grow up to the value set in `Max height (px)`
 
 > **Why no in-widget scroll?**
 > Homey dashboard widgets run inside an iframe whose height is set by the widget itself (`Homey.setHeight`). Any touch gesture inside the widget is captured by the dashboard to scroll the dashboard itself, so an inner scroll region would fight the parent scroll and can't be interacted with reliably. Use **Max height** together with **Days ahead** to shape how much is visible, and scroll the dashboard to reach a taller widget.
@@ -259,6 +271,7 @@ Visit [this tutorial](https://community.athom.com/t/trigger-a-flow-using-calenda
   - Added `End date` to all event triggers
   - Added `End time` to all event triggers
   - Added `Is ongoing` to all event triggers
+  - Readme cleanup
 - 3.5.1
   - Moved `include only pattern` checks into **getActiveEvents** to also check against each expanded recurring event.
   - Added tests for `shouldIncludeEvent` alone and through `getActiveEvents`
