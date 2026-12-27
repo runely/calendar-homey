@@ -316,16 +316,13 @@ export const triggerEvents = async (
         event_start_date: event.start.toFormat(variableMgmt.dateTimeFormat.long),
         event_start_time: event.start.toFormat(variableMgmt.dateTimeFormat.time),
         event_end_date: event.end.toFormat(variableMgmt.dateTimeFormat.long),
+        event_end_time: event.end.toFormat(variableMgmt.dateTimeFormat.time),
         event_weekday_readable: capitalize(event.start.toFormat("cccc")),
         event_month_readable: capitalize(event.start.toFormat("MMMM")),
         event_date_of_month: event.start.day
       };
 
       if (["event_added", "event_added_calendar", "event_starts_in", "event_stops_in"].includes(triggerId)) {
-        if (["event_added", "event_added_calendar", "event_stops_in"].includes(triggerId)) {
-          tokens.event_end_time = event.end.toFormat(variableMgmt.dateTimeFormat.time);
-        }
-
         if (["event_added", "event_added_calendar"].includes(triggerId)) {
           tokens.event_ongoing = isEventOngoing(
             app,

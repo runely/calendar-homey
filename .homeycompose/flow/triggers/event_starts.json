@@ -322,6 +322,26 @@
       }
     },
     {
+      "name": "event_end_time",
+      "type": "string",
+      "title": {
+        "en": "End time",
+        "no": "Sluttidspunkt",
+        "nl": "Eindtijd",
+        "de": "Endzeit",
+        "sv": "Sluttid",
+        "fr": "Heure de fin",
+        "it": "Orario di fine",
+        "es": "Hora de finalización",
+        "da": "Sluttid",
+        "pl": "Godzina zakończenia",
+        "ko": "종료 시간"
+      },
+      "example": {
+        "en": "11:30"
+      }
+    },
+    {
       "name": "event_weekday_readable",
       "type": "string",
       "title": {
