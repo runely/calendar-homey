@@ -117,7 +117,9 @@ You can use the action card `Delete local event by title` to remove any local ev
 - **Event ends in** - *will trigger when any event ends in when specified*
 - **Event ends from calendar** - *will trigger when any event in specified calendar ends*
 - **Event changed** - *will trigger when any of the previously synchronized events have been changed (after sync)*
+- **Event changed in calendar** - *will trigger when any of the previously synchronized events in specified calendar have been changed (after sync)*
 - **Event added** - *will trigger when a new event is created in one of your synced calendars*
+- **Event added in calendar** - *will trigger when a new event is created in specified calendar*
     - **Will trigger when these requirements are met:**
         - The event has the `CREATED` property
         - The created events start time is inside the current datetime frame being synced in
