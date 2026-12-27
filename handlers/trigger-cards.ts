@@ -119,7 +119,10 @@ export const triggerChangedCalendars = async (
             event_end_date: event.end.toFormat(variableMgmt.dateTimeFormat.long),
             event_end_time: event.end.toFormat(variableMgmt.dateTimeFormat.time),
             event_duration_readable: eventDuration.duration,
-            event_duration: eventDuration.durationMinutes
+            event_duration: eventDuration.durationMinutes,
+            event_weekday_readable: capitalize(event.start.toFormat("cccc")),
+            event_month_readable: capitalize(event.start.toFormat("MMMM")),
+            event_date_of_month: event.start.day
           };
 
           const changedCalendarTriggerCards: { id: string; useState: boolean }[] = [
@@ -213,7 +216,10 @@ export const triggerDeletedCalendarsEvents = async (
           event_start_time: event.start.toFormat(variableMgmt.dateTimeFormat.time),
           event_end_date: event.end.toFormat(variableMgmt.dateTimeFormat.long),
           event_end_time: event.end.toFormat(variableMgmt.dateTimeFormat.time),
-          event_ongoing: isEventOngoing(app, app.homey.clock.getTimezone(), [event], "deletedEvent")
+          event_ongoing: isEventOngoing(app, app.homey.clock.getTimezone(), [event], "deletedEvent"),
+          event_weekday_readable: capitalize(event.start.toFormat("cccc")),
+          event_month_readable: capitalize(event.start.toFormat("MMMM")),
+          event_date_of_month: event.start.day
         };
 
         const deletedCalendarTriggerCards: { id: string; useState: boolean }[] = [
@@ -282,6 +288,11 @@ export const triggerEvents = async (
     return;
   }
 
+  if (!variableMgmt.dateTimeFormat) {
+    app.error("[ERROR] triggerEvents: dateTimeFormat is not set in variableMgmt. Aborting triggering added event.");
+    return;
+  }
+
   const events: TriggerEvent[] = event ? [event] : getEventsToTrigger(app, variableMgmt.calendars, timezone);
 
   for await (const eventTrigger of events) {
@@ -299,39 +310,16 @@ export const triggerEvents = async (
         event_calendar_name: calendarName,
         event_fullday_event: event.fullDayEvent,
         event_status: getTokenValue(event.freeBusy),
-        event_meeting_url: getTokenValue(event.meetingUrl)
+        event_meeting_url: getTokenValue(event.meetingUrl),
+        event_start_date: event.start.toFormat(variableMgmt.dateTimeFormat.long),
+        event_start_time: event.start.toFormat(variableMgmt.dateTimeFormat.time),
+        event_end_date: event.end.toFormat(variableMgmt.dateTimeFormat.long),
+        event_end_time: event.end.toFormat(variableMgmt.dateTimeFormat.time),
+        event_ongoing: isEventOngoing(app, app.homey.clock.getTimezone(), [event], triggerId as ConditionCaller),
+        event_weekday_readable: capitalize(event.start.toFormat("cccc")),
+        event_month_readable: capitalize(event.start.toFormat("MMMM")),
+        event_date_of_month: event.start.day
       };
-
-      if (["event_added", "event_added_calendar", "event_starts_in", "event_stops_in"].includes(triggerId)) {
-        if (!variableMgmt.dateTimeFormat) {
-          app.error(
-            "[ERROR] triggerEvents: dateTimeFormat is not set in variableMgmt. Aborting triggering added event."
-          );
-          return;
-        }
-
-        if (["event_added", "event_added_calendar", "event_starts_in"].includes(triggerId)) {
-          tokens.event_start_date = event.start.toFormat(variableMgmt.dateTimeFormat.long);
-          tokens.event_start_time = event.start.toFormat(variableMgmt.dateTimeFormat.time);
-        }
-
-        if (["event_added", "event_added_calendar", "event_stops_in"].includes(triggerId)) {
-          tokens.event_end_date = event.end.toFormat(variableMgmt.dateTimeFormat.long);
-          tokens.event_end_time = event.end.toFormat(variableMgmt.dateTimeFormat.time);
-        }
-
-        if (["event_added", "event_added_calendar"].includes(triggerId)) {
-          tokens.event_weekday_readable = capitalize(event.start.toFormat("cccc"));
-          tokens.event_month_readable = capitalize(event.start.toFormat("MMMM"));
-          tokens.event_date_of_month = event.start.day;
-          tokens.event_ongoing = isEventOngoing(
-            app,
-            app.homey.clock.getTimezone(),
-            [event],
-            triggerId as ConditionCaller
-          );
-        }
-      }
 
       // trigger flow card
       if (!state) {

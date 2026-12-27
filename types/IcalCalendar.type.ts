@@ -160,6 +160,9 @@ export type TriggerChangedCalendarTokens = {
   event_end_time: string;
   event_duration_readable: string;
   event_duration: number;
+  event_weekday_readable: string;
+  event_month_readable: string;
+  event_date_of_month: number;
 };
 
 export type TriggerEvent = {
@@ -179,15 +182,14 @@ export type TriggerFlowTokens = {
   event_fullday_event: boolean;
   event_status: string;
   event_meeting_url: string;
-
-  event_start_date?: string;
-  event_start_time?: string;
-  event_end_date?: string;
-  event_end_time?: string;
-  event_weekday_readable?: string;
-  event_month_readable?: string;
-  event_date_of_month?: number;
-  event_ongoing?: boolean;
+  event_start_date: string;
+  event_start_time: string;
+  event_end_date: string;
+  event_end_time: string;
+  event_ongoing: boolean;
+  event_weekday_readable: string;
+  event_month_readable: string;
+  event_date_of_month: number;
 };
 
 export type TriggerState = {
